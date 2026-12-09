@@ -1,0 +1,15 @@
+create table public.ce_shop_catalogue (id uuid primary key default gen_random_uuid(), company_id uuid not null references public.ce_companies(id), item_id uuid not null references public.ce_items(id), name text not null, category text not null default 'Apparel', size text, colour text, price numeric(12,2) not null check(price>=0), minimum integer not null check(minimum>0), published boolean not null default false, unique(company_id,item_id));
+alter table public.ce_shop_catalogue enable row level security;
+create policy shop_public_read on public.ce_shop_catalogue for select to anon,authenticated using(published);
+create policy shop_staff_manage on public.ce_shop_catalogue for all to authenticated using(exists(select 1 from public.ce_members m where m.company_id=ce_shop_catalogue.company_id and m.user_id=(select auth.uid()) and m.role in ('admin','manager'))) with check(exists(select 1 from public.ce_members m join public.ce_items i on i.company_id=m.company_id where m.company_id=ce_shop_catalogue.company_id and i.id=ce_shop_catalogue.item_id and m.user_id=(select auth.uid()) and m.role in ('admin','manager')));
+grant select on public.ce_shop_catalogue to anon,authenticated;
+grant insert,update,delete on public.ce_shop_catalogue to authenticated;
+create table public.ce_shop_requests(id uuid primary key default gen_random_uuid(),customer_id uuid not null default auth.uid(),catalogue_id uuid not null references public.ce_shop_catalogue(id),quantity integer not null check(quantity between 1 and 100000),status text not null default 'requested' check(status in ('requested','accepted','declined','fulfilled')),created_at timestamptz not null default now());
+alter table public.ce_shop_requests enable row level security;
+create policy shop_request_create on public.ce_shop_requests for insert to authenticated with check(customer_id=(select auth.uid()) and status='requested' and exists(select 1 from public.ce_shop_catalogue c where c.id=catalogue_id and c.published and quantity>=c.minimum));
+create policy shop_request_read on public.ce_shop_requests for select to authenticated using(customer_id=(select auth.uid()) or exists(select 1 from public.ce_shop_catalogue c join public.ce_members m on m.company_id=c.company_id where c.id=catalogue_id and m.user_id=(select auth.uid()) and m.role in ('admin','manager','sales')));
+create policy shop_request_staff_update on public.ce_shop_requests for update to authenticated using(exists(select 1 from public.ce_shop_catalogue c join public.ce_members m on m.company_id=c.company_id where c.id=catalogue_id and m.user_id=(select auth.uid()) and m.role in ('admin','manager','sales'))) with check(exists(select 1 from public.ce_shop_catalogue c join public.ce_members m on m.company_id=c.company_id where c.id=catalogue_id and m.user_id=(select auth.uid()) and m.role in ('admin','manager','sales')));
+revoke all on public.ce_shop_requests from anon,authenticated;
+grant select on public.ce_shop_requests to authenticated;
+grant insert(catalogue_id,quantity) on public.ce_shop_requests to authenticated;
+grant update(status) on public.ce_shop_requests to authenticated;
