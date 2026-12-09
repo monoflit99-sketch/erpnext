@@ -430,12 +430,12 @@ export default function Storefront({ view }) {
       </nav>}
     </Dialog>}
     {basketOpen && <Dialog title="basket-title" drawer close={() => setBasketOpen(false)}>
-      <h2 id="basket-title" lang="bn">আপনার শপিং ব্যাগ</h2>
-      {receipt && <div className="hoor-note" role="status" lang="bn">
-        অর্ডার গ্রহণ করা হয়েছে। নিশ্চিত করতে আমাদের টিম যোগাযোগ করবে।
-        <p>অর্ডার নম্বর: <strong>{receipt.id.slice(0, 8).toUpperCase()}</strong> · সর্বমোট {taka(Number(receipt.subtotal) + Number(receipt.delivery_fee))}</p>
+      <h2 id="basket-title">Your shopping bag</h2>
+      {receipt && <div className="hoor-note" role="status">
+        Order received. Our team will contact you to confirm it.
+        <p>Order number: <strong>{receipt.id.slice(0, 8).toUpperCase()}</strong> · Total {taka(Number(receipt.subtotal) + Number(receipt.delivery_fee))}</p>
       </div>}
-      {!receipt && lines.length === 0 && <p lang="bn">আপনার ব্যাগ খালি।</p>}
+      {!receipt && lines.length === 0 && <p>Your bag is empty.</p>}
       {lines.map(row => <div key={row.id} className="hoor-basket-line">
         <strong>{row.name}</strong>
         <p>{[row.colour, row.size].filter(Boolean).join(' / ')} · {money(row.unit)} / pc · {row.mode === 'retail' ? 'Individual' : 'Wholesale'}</p>
@@ -452,7 +452,7 @@ export default function Storefront({ view }) {
           return next;
         })}>Remove</button>
       </div>)}
-      {lines.length > 0 && !validBasket && <p role="status" lang="bn">স্টক বা দাম পরিবর্তন হয়েছে। ব্যাগের পরিমাণ ও পণ্য যাচাই করুন।</p>}
+      {lines.length > 0 && !validBasket && <p role="status">Stock or prices have changed. Review the items and quantities in your bag.</p>}
       {validBasket && settings && (settings.cod_enabled || settings.whatsapp) &&
         <Checkout db={db} settings={settings} lines={lines} subtotal={total} refresh={refreshStock} complete={data => {
           setReceipt(data);

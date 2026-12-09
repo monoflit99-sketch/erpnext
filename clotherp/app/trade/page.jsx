@@ -113,7 +113,7 @@ function ManualOrder({ company, catalogue, settings, stock, submit, busy, done }
     });
   }}>
     <label>Order source<select name="source"><option value="whatsapp">WhatsApp</option><option value="manual">Phone / in person</option></select></label>
-    <div lang="bn"><CustomerFields zone={zone} setZone={setZone}/></div>
+    <CustomerFields zone={zone} setZone={setZone}/>
     <div className="staff-lines">
       {lines.map((line, index) => {
         const row = catalogue.find(entry => entry.id === line.id);
