@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { allRows, db } from './database';
+import Operations from './operations';
+import Finance from './finance';
+import { InvoicePayments, ProductCreate, WorkspaceRecords } from './records';
+import designs from '../shop/seed-catalogue.json';
 import { money } from '../shop/catalogue';
 import { CustomerFields, orderError, readCustomer, regions } from '../store/checkout';
 import './staff.css';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const db = url && key ? createClient(url, key) : null;
 const emptyLine = () => ({ id: '', qty: 1, mode: 'wholesale' });
 const transitions = {
   pending: [['confirmed', 'Confirm and reserve stock'], ['cancelled', 'Cancel order']],
@@ -20,24 +21,14 @@ function Result({ children }) {
   return <p className="staff-status" role="status">{children}</p>;
 }
 
-async function allRows(table, company, sort = 'id') {
-  const rows = [];
-  for (let start = 0; ; start += 500) {
-    const result = await db.from(table).select('*').eq('company_id', company).order(sort).range(start, start + 499);
-    if (result.error) throw result.error;
-    rows.push(...result.data);
-    if (result.data.length < 500) return rows;
-  }
-}
-
 function formatTitle(row) {
   return [row.name || row.title, row.colour, row.size].filter(Boolean).join(' / ');
 }
 
 function photoUrls(value) {
   const urls = [...new Set(value.split(/\r?\n/).map(entry => entry.trim()).filter(Boolean))];
-  if (urls.length > 12 || urls.some(entry => entry.length > 2000 || !URL.canParse(entry) || new URL(entry).protocol !== 'https:')) {
-    throw new Error('Enter up to 12 HTTPS photo URLs, one per line.');
+  if (urls.length > 12 || urls.some(entry => entry.length > 2000 || (!/^\/hoor\/catalogue\/[a-z0-9-]+\.webp$/.test(entry) && (!URL.canParse(entry) || new URL(entry).protocol !== 'https:')))) {
+    throw new Error('Enter up to 12 HTTPS URLs or catalogue image paths, one per line.');
   }
   return urls;
 }
@@ -134,12 +125,66 @@ function ManualOrder({ company, catalogue, settings, stock, submit, busy, done }
   </form>;
 }
 
-function Listings({ items, catalogue, company, stock, submit, busy }) {
+function Categories({ categories, catalogue, company, submit, busy }) {
+  const [selected, setSelected] = useState('');
+  const category = categories.find(row => row.name === selected);
+  const used = catalogue.filter(row => row.category === selected).length;
+  return <>
+    <form className="staff-form" onSubmit={event => {
+      const form = event.currentTarget;
+      submit(event, async values => {
+        const result = await db.from('ce_shop_categories').insert({ company_id: company, name: values.get('name').trim() });
+        if (!result.error) form.reset();
+        return result;
+      });
+    }}>
+      <label>New category name<input name="name" maxLength={80} required/></label>
+      <button className="staff-action" disabled={busy}>Create category</button>
+    </form>
+    <label>Manage category<select value={category?.name ?? ''} onChange={event => setSelected(event.target.value)}>
+      <option value="">Choose a category</option>
+      {categories.map(row => <option key={row.name}>{row.name}</option>)}
+    </select></label>
+    {category && <div key={category.name}>
+      <form className="staff-form" onSubmit={event => submit(event, async values => {
+        const name = values.get('name').trim();
+        const result = await db.from('ce_shop_categories').update({ name }).eq('company_id', company).eq('name', selected).select('name').single();
+        if (!result.error) setSelected(name);
+        return result;
+      })}>
+        <label>Category name<input name="name" defaultValue={category.name} maxLength={80} required/></label>
+        <button className="staff-action" disabled={busy}>Save category</button>
+      </form>
+      <form className="staff-form" onSubmit={event => {
+        event.preventDefault();
+        if (!window.confirm(`Remove “${category.name}”?`)) return;
+        submit(event, values => db.rpc('ce_remove_shop_category', {
+          c: company, category_name: category.name, replacement: values.get('replacement') || null,
+        }));
+      }}>
+        {used > 0 && <label>Move {used} {used === 1 ? 'listing' : 'listings'} to<select name="replacement" required>
+          <option value="">Choose another category</option>
+          {categories.filter(row => row.name !== selected).map(row => <option key={row.name}>{row.name}</option>)}
+        </select></label>}
+        <button className="staff-secondary" disabled={busy || (used > 0 && categories.length < 2)}>Remove category</button>
+        {used > 0 && categories.length < 2 && <p>Create a destination category before removing this one.</p>}
+      </form>
+    </div>}
+  </>;
+}
+
+function Listings({ items, catalogue, categories, company, stock, submit, busy }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('');
   const item = items.find(row => row.id === selected);
   const listing = catalogue.find(row => row.item_id === selected);
+  const knownSkus = new Set(items.map(row => row.sku));
+  const hasMissingDesigns = designs.some(row => !knownSkus.has(row.id.toUpperCase()));
   return <>
+    {hasMissingDesigns && <form onSubmit={event => submit(event, () => db.rpc('ce_import_shop_catalogue', { c: company, designs }))}>
+      <button className="staff-action" disabled={busy}>Import the seven collections</button>
+      <p>Adds new designs with provisional prices. Existing SKUs and prices are preserved.</p>
+    </form>}
     <label>Find inventory SKU<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by SKU or name"/></label>
     <label>Variant<select value={selected} onChange={event => setSelected(event.target.value)}>
       <option value="">Choose a variant</option>{items.filter(row => row.id === selected || formatTitle(row).toLowerCase().includes(search.trim().toLowerCase()) || row.sku.toLowerCase().includes(search.trim().toLowerCase())).map(row =>
@@ -150,18 +195,24 @@ function Listings({ items, catalogue, company, stock, submit, busy }) {
       department: form.get('department'), category: String(form.get('category')).trim(),
       price: Number(form.get('wholesale')), retail_price: form.get('retail') === '' ? null : Number(form.get('retail')),
       minimum: Number(form.get('minimum')), description: String(form.get('description')).trim(),
+      provisional_price: form.has('provisional'),
       image_urls: photoUrls(form.get('images')), published: form.has('published'),
     }, { onConflict: 'company_id,item_id' }))}>
       <label>Style name<input name="name" defaultValue={listing?.name ?? item.name} maxLength={140} required/></label>
       <label>Department<select name="department" defaultValue={listing?.department ?? 'Unisex'}><option>Women</option><option>Men</option><option>Unisex</option></select></label>
-      <label>Category<input name="category" defaultValue={listing?.category ?? 'Apparel'} maxLength={80} required/></label>
+      <label>Category<select name="category" defaultValue={listing?.category ?? ''} required>
+        <option value="">Choose a category</option>
+        {categories.map(row => <option key={row.name}>{row.name}</option>)}
+      </select></label>
+      {!categories.length && <p>Create a category in the Categories tab to save this listing.</p>}
       <label>Wholesale price (BDT)<input name="wholesale" type="number" min="0" step=".01" defaultValue={listing?.price ?? item.wholesale_price} required/></label>
       <label>Wholesale minimum<input name="minimum" type="number" min="1" max="10000" defaultValue={listing?.minimum ?? item.wholesale_min} required/></label>
       <label>Individual price (BDT)<input name="retail" type="number" min="0" step=".01" defaultValue={listing ? listing.retail_price ?? '' : item.price}/></label>
       <label className="staff-wide">Product details<textarea name="description" maxLength={2000} defaultValue={listing?.description ?? ''}/></label>
-      <label className="staff-wide">Photo URLs (one HTTPS URL per line)<textarea name="images" defaultValue={listing?.image_urls?.join('\n') ?? ''}/></label>
+      <label className="staff-wide">Photo URLs or catalogue image paths (one per line)<textarea name="images" defaultValue={listing?.image_urls?.join('\n') ?? ''}/></label>
+      <label className="staff-check"><input name="provisional" type="checkbox" defaultChecked={listing?.provisional_price ?? false}/> Provisional pricing</label>
       <label className="staff-check"><input name="published" type="checkbox" defaultChecked={listing?.published ?? false}/> Publish this variant</label>
-      <button className="staff-action" disabled={busy}>Save listing</button>
+      <button className="staff-action" disabled={busy || !categories.length}>Save listing</button>
     </form>}
   </>;
 }
@@ -196,35 +247,69 @@ function OrderList({ orders, submit, busy, company, offset, setOffset, filter, s
 }
 
 export default function Trade() {
+  const [setupPassword, setSetupPassword] = useState(false);
   const [session, setSession] = useState(undefined);
-  const [companies, setCompanies] = useState([]);
-  const [company, setCompany] = useState('');
+  const [workspace, setWorkspace] = useState(undefined);
+  const [view, setView] = useState('Overview');
+  const [tab, setTab] = useState('');
+  const [warehouse, setWarehouse] = useState('');
   const [data, setData] = useState(null);
   const [orders, setOrders] = useState([]);
-  const [tab, setTab] = useState('Orders');
   const [filter, setFilter] = useState('');
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const role = companies.find(row => row.company_id === company)?.role;
+  const company = workspace?.company_id;
+  const role = workspace?.role;
   const canManage = role === 'admin' || role === 'manager';
+  const canSell = canManage || role === 'sales';
+  const canFinance = canManage || role === 'accountant';
+  const sections = {
+    Overview: [],
+    ...(canSell ? { Orders: ['Orders', 'Manual order'], Stock: ['Inventory', 'Sales & purchases', ...(canManage ? ['Transfers & returns', 'Product tools'] : [])] } : {}),
+    ...(canManage ? { Products: ['Catalog', 'Categories', 'Add product'] } : {}),
+    ...(canFinance ? { Finance: ['Reports', 'Invoices & payments'] } : {}),
+    Settings: [...(canManage ? ['Storefront', 'Contacts', 'Warehouses'] : []), ...(role === 'admin' ? ['Staff access'] : []), 'Password'],
+  };
+  const activeView = Object.hasOwn(sections, view) ? view : 'Overview';
+  const activeTab = sections[activeView].includes(tab) ? tab : sections[activeView][0];
+
+  function navigate(nextView, nextTab = '') {
+    setView(nextView);
+    setTab(nextTab);
+    setMessage('');
+    const query = new URLSearchParams({ view: nextView });
+    if (nextTab) query.set('section', nextTab);
+    window.history.replaceState(null, '', '/trade?' + query);
+  }
 
   useEffect(() => {
     if (!db) return;
-    const { data } = db.auth.onAuthStateChange((_, next) => setSession(next));
+    const query = new URLSearchParams(window.location.search);
+    setView(query.get('view') || 'Overview');
+    setTab(query.get('section') || '');
+    setSetupPassword(query.has('setup-password') || new URLSearchParams(window.location.hash.slice(1)).get('type') === 'invite');
+    const { data } = db.auth.onAuthStateChange((event, next) => {
+      if (event === 'PASSWORD_RECOVERY') setSetupPassword(true);
+      if (event === 'SIGNED_OUT') {
+        setWorkspace(undefined);
+        setData(null);
+        setOrders([]);
+      }
+      setSession(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
     let current = true;
-    db.from('ce_members').select('company_id,role,ce_companies(name)').eq('user_id',userId)
-      .in('role',['admin','manager','sales']).then(result => {
-        if (!current) return;
-        if (result.error) setMessage(result.error.message);
-        else { setCompanies(result.data); setCompany(result.data[0]?.company_id || ''); }
-      });
+    db.rpc('ce_hoor_staff_workspace').then(result => {
+      if (!current) return;
+      setWorkspace(result.data ?? null);
+      if (result.error) setMessage(result.error.message);
+    });
     return () => { current = false; };
   }, [userId]);
 
@@ -232,17 +317,18 @@ export default function Trade() {
     if (!company || !userId) return;
     let current = true;
     Promise.all([
-      ...['ce_shop_catalogue','ce_items','ce_locations','ce_balances'].map(table => allRows(table,company, table === 'ce_balances' ? 'item_id' : 'id')),
-      db.rpc('ce_shop_admin_settings', { c: company }),
-    ]).then(([catalogue, items, locations, balances, settings]) => {
+      ...['ce_shop_catalogue','ce_items','ce_locations','ce_balances'].map(table => allRows(table, company, '*', table === 'ce_balances' ? 'item_id' : 'id')),
+      canSell ? db.rpc('ce_shop_admin_settings', { c: company }) : { data: null },
+      canManage ? allRows('ce_shop_categories', company, '*', 'name') : [],
+    ]).then(([catalogue, items, locations, balances, settings, categories]) => {
       if (settings.error) throw settings.error;
-      if (current) setData({ company, catalogue, items, locations, balances, settings: settings.data });
+      if (current) setData({ company, catalogue, items, locations, balances, categories, settings: settings.data });
     }).catch(error => { if (current) setMessage(error.message); });
     return () => { current = false; };
-  }, [company, revision, userId]);
+  }, [company, revision, userId, canManage, canSell]);
 
   useEffect(() => {
-    if (!company || !userId) return;
+    if (!company || !userId || !canSell || activeView !== 'Orders') return;
     let current = true;
     const query = db.from('ce_shop_orders').select('*,ce_shop_order_lines(*)').eq('company_id',company)
       .order('created_at',{ ascending:false }).order('id').range(offset,offset+19);
@@ -253,7 +339,7 @@ export default function Trade() {
       else setOrders(result.data);
     });
     return () => { current = false; };
-  }, [company, filter, offset, revision, userId]);
+  }, [company, filter, offset, revision, userId, canSell, activeView]);
 
   async function submit(event, action) {
     event.preventDefault();
@@ -267,50 +353,100 @@ export default function Trade() {
       setRevision(value => value + 1);
       setMessage('Saved.');
     } catch (error) {
-      setMessage(error.code === '42501' && tab === 'Settings'
+      setMessage(error.code === '42501' && activeTab === 'Storefront'
         ? 'This company needs storefront publishing authorization. Save the settings with Publish storefront unchecked.'
         : error.message);
     }
     finally { setBusy(false); }
   }
 
-  const stock = new Map(data?.balances.filter(row => row.location_id === data.settings?.location_id).map(row => [row.item_id,row.qty]));
+  const stock = new Map(data?.balances.filter(row => row.location_id === data.settings?.location_id).map(row => [row.item_id, row.qty]));
+  const warehouseStock = new Map();
+  for (const row of data?.balances ?? []) {
+    if (!warehouse || row.location_id === warehouse) {
+      warehouseStock.set(row.item_id, (warehouseStock.get(row.item_id) ?? 0) + row.qty);
+    }
+  }
+  async function updatePassword(event) {
+    const node = event.currentTarget;
+    await submit(event, async form => {
+      const result = await db.auth.updateUser({ password: form.get('password') });
+      if (!result.error && setupPassword) {
+        window.history.replaceState(null, '', window.location.pathname);
+        setSetupPassword(false);
+      }
+      if (!result.error) node.reset();
+      return result;
+    });
+  }
+  const passwordForm = <form onSubmit={updatePassword}>
+    <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} required/></label>
+    <button className="staff-action" disabled={busy}>Save password</button>
+  </form>;
+
   return <main className="staff">
-    <header className="staff-header"><div><p>HOOR FASHION WHOLESALE</p><h1>Store administration</h1></div><div><a href="/shop">View storefront</a>{session && <button className="staff-secondary" onClick={async () => {
-      const result = await db.auth.signOut();
-      if (result.error) { setMessage(result.error.message); return; }
-      setCompany(''); setCompanies([]); setData(null); setOrders([]); setMessage('');
-    }}>Sign out</button>}</div></header>
+    <header className="staff-header">
+      <div><p>HOOR FASHION WHOLESALE</p><h1>Store admin</h1></div>
+      <div className="staff-header-actions">
+        <a href="/shop">View store</a>
+        {session && <button className="staff-secondary" onClick={async () => {
+          const result = await db.auth.signOut();
+          if (result.error) { setMessage(result.error.message); return; }
+          setWorkspace(undefined); setData(null); setOrders([]); setMessage('');
+        }}>Sign out</button>}
+      </div>
+    </header>
     {message && <Result>{message}</Result>}
-    {!db ? <Result>Store service is unavailable.</Result> : session === undefined ? <Result>Loading…</Result> : !session ?
-      <section className="staff-login"><h2>Staff sign-in</h2><form onSubmit={event => submit(event, form => db.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') }))}>
+    {!db ? <Result>Store service is unavailable.</Result> : session === undefined ? <Result>Loading…</Result> :
+      setupPassword && session ? <section className="staff-login"><h2>Set your staff password</h2>{passwordForm}</section> :
+      !session ? <section className="staff-login"><h2>Sign in</h2><form onSubmit={event => submit(event, form =>
+        db.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') })
+      )}>
         <label>Email<input name="email" type="email" autoComplete="username" required/></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required/></label>
         <button className="staff-action" disabled={busy}>Sign in</button>
-      </form></section> :
-      <>
-        <div className="staff-toolbar"><label>Company<select value={company} onChange={event => {
-          setCompany(event.target.value); setOrders([]); setData(null); setOffset(0); setFilter(''); setTab('Orders');
-        }}><option value="">Select company</option>{companies.map(row =>
-          <option key={row.company_id} value={row.company_id}>{row.ce_companies?.name || row.company_id}</option>)
-        }</select></label><a href="/company">Company setup</a><a href="/operations">Purchases, stock and sales invoices</a></div>
-        {company && data?.company === company && <>
-          <nav className="staff-tabs" aria-label="Store administration">
-            {['Orders','Manual order','Inventory',...(canManage ? ['Catalog','Settings'] : [])].map(item =>
-              <button key={item} className="staff-secondary" aria-pressed={item===tab} onClick={() => setTab(item)}>{item}</button>)}
-          </nav>
-          <section className="staff-panel" key={company + tab}>
-            <h2>{tab}</h2>
-            {tab==='Orders' && <OrderList orders={orders} submit={submit} busy={busy} company={company} offset={offset} setOffset={setOffset} filter={filter} setFilter={setFilter}/>}
-            {tab==='Manual order' && <ManualOrder company={company} catalogue={data.catalogue} stock={stock} settings={data.settings} submit={submit} busy={busy} done={() => { setTab('Orders'); setOffset(0); setFilter(''); }}/>}
-            {tab==='Inventory' && <><p>Dispatch warehouse: {data.locations.find(row => row.id === data.settings?.location_id)?.name ?? 'Choose in Settings'}</p>
+      </form></section> : workspace === undefined ? <Result>Opening dashboard…</Result> :
+      !workspace ? <Result>This account has no Hoor Fashion staff access.</Result> : <>
+        <nav className="staff-nav" aria-label="Dashboard">
+          {Object.keys(sections).map(entry => <button key={entry} type="button" aria-current={activeView === entry ? 'page' : undefined}
+            onClick={() => navigate(entry)}>{entry}</button>)}
+        </nav>
+        {sections[activeView].length > 1 && <nav className="staff-tabs" aria-label={activeView + ' tools'}>
+          {sections[activeView].map(entry => <button key={entry} className="staff-secondary" aria-pressed={entry === activeTab}
+            onClick={() => navigate(activeView, entry)}>{entry}</button>)}
+        </nav>}
+        {data?.company !== company ? <Result>Loading store data…</Result> :
+          <section className="staff-panel" key={activeView + (activeTab ?? '')}>
+            <h2>{activeTab || activeView}</h2>
+            {activeView === 'Overview' && <div className="staff-overview">
+              {canSell && <button onClick={() => navigate('Orders')}><strong>Orders</strong><span>Review orders and enter phone or WhatsApp sales</span></button>}
+              {canManage && <button onClick={() => navigate('Products')}><strong>{data.catalogue.filter(row => row.published).length} published listings</strong><span>Manage products, prices and categories</span></button>}
+              {canSell && <button onClick={() => navigate('Stock')}><strong>{data.items.length} inventory SKUs</strong><span>Check stock and record purchases</span></button>}
+              {canFinance && <button onClick={() => navigate('Finance')}><strong>Finance</strong><span>Review reports, invoices and payments</span></button>}
+              {canManage && <button onClick={() => navigate('Settings')}><strong>Store settings</strong><span>Manage delivery and checkout</span></button>}
+            </div>}
+            {activeTab === 'Orders' && <OrderList orders={orders} submit={submit} busy={busy} company={company} offset={offset} setOffset={setOffset} filter={filter} setFilter={setFilter}/>}
+            {activeTab === 'Manual order' && <ManualOrder company={company} catalogue={data.catalogue} stock={stock} settings={data.settings} submit={submit} busy={busy} done={() => { navigate('Orders'); setOffset(0); setFilter(''); }}/>}
+            {activeTab === 'Inventory' && <>
+              <label>Warehouse<select value={warehouse} onChange={event => setWarehouse(event.target.value)}>
+                <option value="">All warehouses</option>{data.locations.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+              </select></label>
               <div className="staff-scroll"><table><thead><tr><th>SKU</th><th>Variant</th><th>Available</th><th>Storefront</th></tr></thead><tbody>
-                {data.items.map(item => <tr key={item.id}><td>{item.sku}</td><td>{formatTitle(item)}</td><td>{stock.get(item.id) ?? 0}</td><td>{data.catalogue.some(listing => listing.item_id===item.id && listing.published) ? 'Published' : 'Hidden'}</td></tr>)}
-              </tbody></table></div><p><a href="/operations">Receive stock, transfer inventory or process a return</a></p></>}
-            {canManage && tab==='Catalog' && <Listings items={data.items} catalogue={data.catalogue} company={company} stock={stock} submit={submit} busy={busy}/>}
-            {canManage && tab==='Settings' && <Settings key={JSON.stringify(data.settings)} company={company} locations={data.locations} settings={data.settings} submit={submit} busy={busy}/>}
-          </section>
-        </>}
+                {data.items.map(item => <tr key={item.id}><td>{item.sku}</td><td>{formatTitle(item)}</td><td>{warehouseStock.get(item.id) ?? 0}</td>
+                  <td>{data.catalogue.some(listing => listing.item_id === item.id && listing.published) ? 'Published' : 'Hidden'}</td></tr>)}
+              </tbody></table></div>
+            </>}
+            {['Sales & purchases', 'Transfers & returns', 'Product tools'].includes(activeTab) &&
+              <Operations company={company} role={role} section={activeTab} onChanged={() => setRevision(value => value + 1)}/>}
+            {activeTab === 'Catalog' && <Listings items={data.items} catalogue={data.catalogue} categories={data.categories} company={company} stock={stock} submit={submit} busy={busy}/>}
+            {activeTab === 'Categories' && <Categories company={company} categories={data.categories} catalogue={data.catalogue} submit={submit} busy={busy}/>}
+            {activeTab === 'Add product' && <ProductCreate company={company} submit={submit} busy={busy}/>}
+            {activeTab === 'Reports' && <Finance company={company}/>}
+            {activeTab === 'Invoices & payments' && <InvoicePayments company={company} submit={submit} busy={busy} revision={revision}/>}
+            {activeTab === 'Storefront' && <Settings key={JSON.stringify(data.settings)} company={company} locations={data.locations} settings={data.settings} submit={submit} busy={busy}/>}
+            {['Contacts', 'Warehouses', 'Staff access'].includes(activeTab) && <WorkspaceRecords section={activeTab} company={company} locations={data.locations} submit={submit} busy={busy} revision={revision} user={session.user}/>}
+            {activeTab === 'Password' && passwordForm}
+          </section>}
       </>}
   </main>;
 }

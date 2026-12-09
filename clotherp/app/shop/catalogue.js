@@ -1,15 +1,3 @@
-export const demo = [
-  ['ivory', 'Ivory Embroidered Three-Piece', 'Women', 'Three-Piece', 'Ivory', 1450, 2290, 6, 'An embroidered three-piece with a coordinated dupatta.'],
-  ['sand', 'Sand Cotton Panjabi', 'Men', 'Panjabi', 'Sand', 950, 1590, 6, 'A traditional straight-cut panjabi in a warm sand tone.'],
-  ['wine', 'Wine Printed Co-ord', 'Women', 'Co-ords', 'Wine', 1120, 1790, 6, 'A matching printed top and trouser set in deep wine.'],
-  ['sage', 'Sage Cotton Shirt', 'Men', 'Shirts', 'Sage', 640, 1090, 12, 'A relaxed button-front shirt in soft sage.'],
-].flatMap(([key, name, department, category, colour, price, retail_price, minimum, description]) =>
-  ['S', 'M', 'L', 'XL'].map(size => ({
-    id: key + size, company_id: 'preview', name, department, category, colour, size,
-    price, retail_price, minimum, description, image_urls: ['/hoor/' + key + '.webp'],
-  }))
-);
-
 const formatter = new Intl.NumberFormat('en-BD', {
   style: 'currency', currency: 'BDT', minimumFractionDigits: 0, maximumFractionDigits: 2,
 });

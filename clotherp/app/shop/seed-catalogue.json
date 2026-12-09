@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "HLE-011",
+    "name": "Chinoiseries — HLE-011",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Dark Teal",
+    "size": "",
+    "price": 2300,
+    "retail_price": 3150,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-011 in dark teal. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-011-front.webp",
+      "/hoor/catalogue/hle-011-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-012",
+    "name": "Chinoiseries — HLE-012",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Crimson",
+    "size": "",
+    "price": 1850,
+    "retail_price": 2500,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-012 in crimson. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-012-front.webp",
+      "/hoor/catalogue/hle-012-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-013",
+    "name": "Chinoiseries — HLE-013",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Blue",
+    "size": "",
+    "price": 2300,
+    "retail_price": 3050,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-013 in blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-013-front.webp",
+      "/hoor/catalogue/hle-013-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-014",
+    "name": "Chinoiseries — HLE-014",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Magenta",
+    "size": "",
+    "price": 2000,
+    "retail_price": 2650,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-014 in magenta. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-014-front.webp",
+      "/hoor/catalogue/hle-014-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-015",
+    "name": "Chinoiseries — HLE-015",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Peach",
+    "size": "",
+    "price": 2225,
+    "retail_price": 3175,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-015 in peach. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-015-front.webp",
+      "/hoor/catalogue/hle-015-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-016",
+    "name": "Chinoiseries — HLE-016",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Rose Taupe",
+    "size": "",
+    "price": 2000,
+    "retail_price": 2950,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-016 in rose taupe. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-016-front.webp",
+      "/hoor/catalogue/hle-016-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-017",
+    "name": "Chinoiseries — HLE-017",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Mustard",
+    "size": "",
+    "price": 2225,
+    "retail_price": 3175,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-017 in mustard. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-017-front.webp",
+      "/hoor/catalogue/hle-017-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-018",
+    "name": "Chinoiseries — HLE-018",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Black",
+    "size": "",
+    "price": 2375,
+    "retail_price": 3025,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-018 in black. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-018-front.webp",
+      "/hoor/catalogue/hle-018-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-019",
+    "name": "Chinoiseries — HLE-019",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Pink",
+    "size": "",
+    "price": 2450,
+    "retail_price": 3200,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-019 in pink. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-019-front.webp",
+      "/hoor/catalogue/hle-019-detail.webp"
+    ]
+  },
+  {
+    "id": "HLE-020",
+    "name": "Chinoiseries — HLE-020",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Turquoise",
+    "size": "",
+    "price": 2450,
+    "retail_price": 3400,
+    "minimum": 6,
+    "description": "Chinoiseries catalogue design HLE-020 in turquoise. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/hle-020-front.webp",
+      "/hoor/catalogue/hle-020-detail.webp"
+    ]
+  },
+  {
+    "id": "ELANORA-01",
+    "name": "Noors Elanora — 01",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Ice Blue",
+    "size": "",
+    "price": 2475,
+    "retail_price": 3425,
+    "minimum": 6,
+    "description": "Noors Elanora catalogue design 01 in ice blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/elanora-01-front.webp",
+      "/hoor/catalogue/elanora-01-detail.webp"
+    ]
+  },
+  {
+    "id": "ELANORA-02",
+    "name": "Noors Elanora — 02",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Stone Grey",
+    "size": "",
+    "price": 2625,
+    "retail_price": 3375,
+    "minimum": 6,
+    "description": "Noors Elanora catalogue design 02 in stone grey. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/elanora-02-front.webp",
+      "/hoor/catalogue/elanora-02-detail.webp"
+    ]
+  },
+  {
+    "id": "ELANORA-03",
+    "name": "Noors Elanora — 03",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Emerald",
+    "size": "",
+    "price": 2550,
+    "retail_price": 3300,
+    "minimum": 6,
+    "description": "Noors Elanora catalogue design 03 in emerald. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/elanora-03-front.webp",
+      "/hoor/catalogue/elanora-03-detail.webp"
+    ]
+  },
+  {
+    "id": "ELANORA-04",
+    "name": "Noors Elanora — 04",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Black",
+    "size": "",
+    "price": 2325,
+    "retail_price": 2975,
+    "minimum": 6,
+    "description": "Noors Elanora catalogue design 04 in black. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/elanora-04-front.webp",
+      "/hoor/catalogue/elanora-04-detail.webp"
+    ]
+  },
+  {
+    "id": "ELANORA-05",
+    "name": "Noors Elanora — 05",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Ivory",
+    "size": "",
+    "price": 2550,
+    "retail_price": 3300,
+    "minimum": 6,
+    "description": "Noors Elanora catalogue design 05 in ivory. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/elanora-05-front.webp",
+      "/hoor/catalogue/elanora-05-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-01",
+    "name": "Noors Palwasha — 01",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Olive Taupe",
+    "size": "",
+    "price": 2475,
+    "retail_price": 3325,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 01 in olive taupe. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-01-front.webp",
+      "/hoor/catalogue/palwasha-01-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-02",
+    "name": "Noors Palwasha — 02",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Sky Blue",
+    "size": "",
+    "price": 2850,
+    "retail_price": 3700,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 02 in sky blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-02-front.webp",
+      "/hoor/catalogue/palwasha-02-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-03",
+    "name": "Noors Palwasha — 03",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Crimson",
+    "size": "",
+    "price": 2250,
+    "retail_price": 3100,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 03 in crimson. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-03-front.webp",
+      "/hoor/catalogue/palwasha-03-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-04",
+    "name": "Noors Palwasha — 04",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Mint",
+    "size": "",
+    "price": 2250,
+    "retail_price": 3100,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 04 in mint. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-04-front.webp",
+      "/hoor/catalogue/palwasha-04-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-05",
+    "name": "Noors Palwasha — 05",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Lilac Grey",
+    "size": "",
+    "price": 2325,
+    "retail_price": 2975,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 05 in lilac grey. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-05-front.webp",
+      "/hoor/catalogue/palwasha-05-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-06",
+    "name": "Noors Palwasha — 06",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Champagne",
+    "size": "",
+    "price": 2625,
+    "retail_price": 3375,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 06 in champagne. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-06-front.webp",
+      "/hoor/catalogue/palwasha-06-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-07",
+    "name": "Noors Palwasha — 07",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Blush",
+    "size": "",
+    "price": 2400,
+    "retail_price": 3350,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 07 in blush. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-07-front.webp",
+      "/hoor/catalogue/palwasha-07-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-08",
+    "name": "Noors Palwasha — 08",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Charcoal",
+    "size": "",
+    "price": 2700,
+    "retail_price": 3450,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 08 in charcoal. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-08-front.webp",
+      "/hoor/catalogue/palwasha-08-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-09",
+    "name": "Noors Palwasha — 09",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Navy",
+    "size": "",
+    "price": 2625,
+    "retail_price": 3575,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 09 in navy. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-09-front.webp",
+      "/hoor/catalogue/palwasha-09-detail.webp"
+    ]
+  },
+  {
+    "id": "PALWASHA-10",
+    "name": "Noors Palwasha — 10",
+    "department": "Women",
+    "category": "Executive Collections",
+    "colour": "Olive",
+    "size": "",
+    "price": 2550,
+    "retail_price": 3400,
+    "minimum": 6,
+    "description": "Noors Palwasha catalogue design 10 in olive. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/palwasha-10-front.webp",
+      "/hoor/catalogue/palwasha-10-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-01",
+    "name": "Noors Sahil — 01",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Burgundy",
+    "size": "",
+    "price": 2675,
+    "retail_price": 3425,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 01 in burgundy. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-01-front.webp",
+      "/hoor/catalogue/sahil-01-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-02",
+    "name": "Noors Sahil — 02",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Taupe",
+    "size": "",
+    "price": 2900,
+    "retail_price": 3650,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 02 in taupe. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-02-front.webp",
+      "/hoor/catalogue/sahil-02-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-03",
+    "name": "Noors Sahil — 03",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Crimson",
+    "size": "",
+    "price": 2600,
+    "retail_price": 3550,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 03 in crimson. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-03-front.webp",
+      "/hoor/catalogue/sahil-03-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-04",
+    "name": "Noors Sahil — 04",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Gold",
+    "size": "",
+    "price": 2975,
+    "retail_price": 3825,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 04 in gold. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-04-front.webp",
+      "/hoor/catalogue/sahil-04-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-05",
+    "name": "Noors Sahil — 05",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Dusty Blue",
+    "size": "",
+    "price": 2525,
+    "retail_price": 3175,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 05 in dusty blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-05-front.webp",
+      "/hoor/catalogue/sahil-05-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-06",
+    "name": "Noors Sahil — 06",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Maroon",
+    "size": "",
+    "price": 2900,
+    "retail_price": 3750,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 06 in maroon. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-06-front.webp",
+      "/hoor/catalogue/sahil-06-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-07",
+    "name": "Noors Sahil — 07",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Lavender",
+    "size": "",
+    "price": 2600,
+    "retail_price": 3550,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 07 in lavender. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-07-front.webp",
+      "/hoor/catalogue/sahil-07-detail.webp"
+    ]
+  },
+  {
+    "id": "SAHIL-08",
+    "name": "Noors Sahil — 08",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Red",
+    "size": "",
+    "price": 3050,
+    "retail_price": 3800,
+    "minimum": 6,
+    "description": "Noors Sahil catalogue design 08 in red. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/sahil-08-front.webp",
+      "/hoor/catalogue/sahil-08-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-01",
+    "name": "Raya — 01",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Multicolour Blue",
+    "size": "",
+    "price": 2175,
+    "retail_price": 2825,
+    "minimum": 6,
+    "description": "Raya catalogue design 01 in multicolour blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-01-front.webp",
+      "/hoor/catalogue/raya-01-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-02",
+    "name": "Raya — 02",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Yellow and Lilac",
+    "size": "",
+    "price": 2100,
+    "retail_price": 2750,
+    "minimum": 6,
+    "description": "Raya catalogue design 02 in yellow and lilac. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-02-front.webp",
+      "/hoor/catalogue/raya-02-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-03",
+    "name": "Raya — 03",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Midnight",
+    "size": "",
+    "price": 2100,
+    "retail_price": 2950,
+    "minimum": 6,
+    "description": "Raya catalogue design 03 in midnight. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-03-front.webp",
+      "/hoor/catalogue/raya-03-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-04",
+    "name": "Raya — 04",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Ochre",
+    "size": "",
+    "price": 1950,
+    "retail_price": 2800,
+    "minimum": 6,
+    "description": "Raya catalogue design 04 in ochre. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-04-front.webp",
+      "/hoor/catalogue/raya-04-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-05",
+    "name": "Raya — 05",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Lime",
+    "size": "",
+    "price": 1875,
+    "retail_price": 2825,
+    "minimum": 6,
+    "description": "Raya catalogue design 05 in lime. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-05-front.webp",
+      "/hoor/catalogue/raya-05-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-06",
+    "name": "Raya — 06",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Ivory and Blue",
+    "size": "",
+    "price": 1650,
+    "retail_price": 2600,
+    "minimum": 6,
+    "description": "Raya catalogue design 06 in ivory and blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-06-front.webp",
+      "/hoor/catalogue/raya-06-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-07",
+    "name": "Raya — 07",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Forest Green",
+    "size": "",
+    "price": 1950,
+    "retail_price": 2900,
+    "minimum": 6,
+    "description": "Raya catalogue design 07 in forest green. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-07-front.webp",
+      "/hoor/catalogue/raya-07-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-08",
+    "name": "Raya — 08",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Cream and Peach",
+    "size": "",
+    "price": 1725,
+    "retail_price": 2675,
+    "minimum": 6,
+    "description": "Raya catalogue design 08 in cream and peach. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-08-front.webp",
+      "/hoor/catalogue/raya-08-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-09",
+    "name": "Raya — 09",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Black and Teal",
+    "size": "",
+    "price": 1725,
+    "retail_price": 2575,
+    "minimum": 6,
+    "description": "Raya catalogue design 09 in black and teal. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-09-front.webp",
+      "/hoor/catalogue/raya-09-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-10",
+    "name": "Raya — 10",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Coral",
+    "size": "",
+    "price": 1650,
+    "retail_price": 2600,
+    "minimum": 6,
+    "description": "Raya catalogue design 10 in coral. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-10-front.webp",
+      "/hoor/catalogue/raya-10-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-11",
+    "name": "Raya — 11",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Green",
+    "size": "",
+    "price": 1725,
+    "retail_price": 2475,
+    "minimum": 6,
+    "description": "Raya catalogue design 11 in green. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-11-front.webp",
+      "/hoor/catalogue/raya-11-detail.webp"
+    ]
+  },
+  {
+    "id": "RAYA-12",
+    "name": "Raya — 12",
+    "department": "Women",
+    "category": "Printed Collections",
+    "colour": "Orange",
+    "size": "",
+    "price": 2175,
+    "retail_price": 3125,
+    "minimum": 6,
+    "description": "Raya catalogue design 12 in orange. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/raya-12-front.webp",
+      "/hoor/catalogue/raya-12-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1729",
+    "name": "Rina — RAY1729",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Cream",
+    "size": "",
+    "price": 3050,
+    "retail_price": 3800,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1729 in cream. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1729-front.webp",
+      "/hoor/catalogue/rina-ray1729-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1806",
+    "name": "Rina — RAY1806",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Silver Grey",
+    "size": "",
+    "price": 2450,
+    "retail_price": 3300,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1806 in silver grey. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1806-front.webp",
+      "/hoor/catalogue/rina-ray1806-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1779",
+    "name": "Rina — RAY1779",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Teal",
+    "size": "",
+    "price": 2525,
+    "retail_price": 3275,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1779 in teal. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1779-front.webp",
+      "/hoor/catalogue/rina-ray1779-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1785",
+    "name": "Rina — RAY1785",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Dusty Pink",
+    "size": "",
+    "price": 2675,
+    "retail_price": 3625,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1785 in dusty pink. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1785-front.webp",
+      "/hoor/catalogue/rina-ray1785-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1767",
+    "name": "Rina — RAY1767",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Rust",
+    "size": "",
+    "price": 2900,
+    "retail_price": 3550,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1767 in rust. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1767-front.webp",
+      "/hoor/catalogue/rina-ray1767-detail.webp"
+    ]
+  },
+  {
+    "id": "RINA-RAY1766",
+    "name": "Rina — RAY1766",
+    "department": "Women",
+    "category": "Luxury Chiffon",
+    "colour": "Sage",
+    "size": "",
+    "price": 2600,
+    "retail_price": 3450,
+    "minimum": 6,
+    "description": "Rina catalogue design RAY1766 in sage. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/rina-ray1766-front.webp",
+      "/hoor/catalogue/rina-ray1766-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-01",
+    "name": "Ruhay Sukhan — 01",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Black",
+    "size": "",
+    "price": 2500,
+    "retail_price": 3350,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 01 in black. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-01-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-01-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-02",
+    "name": "Ruhay Sukhan — 02",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Violet",
+    "size": "",
+    "price": 2950,
+    "retail_price": 3600,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 02 in violet. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-02-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-02-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-03",
+    "name": "Ruhay Sukhan — 03",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Champagne",
+    "size": "",
+    "price": 2425,
+    "retail_price": 3275,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 03 in champagne. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-03-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-03-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-04",
+    "name": "Ruhay Sukhan — 04",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Butter Yellow",
+    "size": "",
+    "price": 2875,
+    "retail_price": 3725,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 04 in butter yellow. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-04-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-04-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-05",
+    "name": "Ruhay Sukhan — 05",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Lime",
+    "size": "",
+    "price": 2800,
+    "retail_price": 3750,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 05 in lime. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-05-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-05-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-06",
+    "name": "Ruhay Sukhan — 06",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Periwinkle",
+    "size": "",
+    "price": 2425,
+    "retail_price": 3375,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 06 in periwinkle. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-06-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-06-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-07",
+    "name": "Ruhay Sukhan — 07",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Golden Yellow",
+    "size": "",
+    "price": 2875,
+    "retail_price": 3825,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 07 in golden yellow. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-07-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-07-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-08",
+    "name": "Ruhay Sukhan — 08",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Pink Floral",
+    "size": "",
+    "price": 2500,
+    "retail_price": 3150,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 08 in pink floral. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-08-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-08-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-09",
+    "name": "Ruhay Sukhan — 09",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Powder Blue",
+    "size": "",
+    "price": 2650,
+    "retail_price": 3500,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 09 in powder blue. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-09-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-09-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-10",
+    "name": "Ruhay Sukhan — 10",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Pistachio",
+    "size": "",
+    "price": 2650,
+    "retail_price": 3300,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 10 in pistachio. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-10-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-10-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-11",
+    "name": "Ruhay Sukhan — 11",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Orchid",
+    "size": "",
+    "price": 2575,
+    "retail_price": 3225,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 11 in orchid. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-11-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-11-detail.webp"
+    ]
+  },
+  {
+    "id": "RUHAY-SUKHAN-12",
+    "name": "Ruhay Sukhan — 12",
+    "department": "Women",
+    "category": "Festive Embroidered",
+    "colour": "Peach",
+    "size": "",
+    "price": 2575,
+    "retail_price": 3225,
+    "minimum": 6,
+    "description": "Ruhay Sukhan catalogue design 12 in peach. Sizing and availability are subject to confirmation.",
+    "image_urls": [
+      "/hoor/catalogue/ruhay-sukhan-12-front.webp",
+      "/hoor/catalogue/ruhay-sukhan-12-detail.webp"
+    ]
+  }
+]

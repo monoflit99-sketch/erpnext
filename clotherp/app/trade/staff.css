@@ -36,3 +36,17 @@ body:has(.staff) { background: #f6f2eb; }
   .staff-form,.staff .checkout-fields,.staff-line { grid-template-columns: 1fr; }
   .staff-order summary span { float: none; display: block; margin: 4px 0 0; }
 }
+
+.staff-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 14px; padding-bottom: 12px; border-bottom: 1px solid #ded1c6; }
+.staff-nav button { background: transparent; color: #472734; font-weight: 650; }
+.staff-nav [aria-current=page] { background: #6a2638; color: #fffaf1; }
+.staff-tabs { margin-bottom: 14px; }
+.staff-tabs button { font-size: .85rem; }
+.staff-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 12px; }
+.staff-overview button { display: flex; min-height: 105px; flex-direction: column; justify-content: center; gap: 7px; text-align: left; background: #f3ebe2; color: #472734; border: 1px solid #ded1c6; }
+.staff-overview button:hover { background: #f0e0d8; }
+.staff-overview button span { font-size: .83rem; font-weight: 400; }
+@media print {
+  .staff-header, .staff-nav, .staff-tabs, .staff-panel > h2 { display: none; }
+  .staff .staff-panel { border: 0; padding: 0; }
+}

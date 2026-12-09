@@ -4,15 +4,12 @@ ClothERP is a static Next.js export with Supabase backend. Build from clotherp u
 
 ## Hoor Fashion storefront
 
-The storefront is at `/` and `/shop`, staff sign-in is at `/trade`, and the original inventory workspace is at `/inventory`. Apply `database/storefront.sql`, `database/shop_orders.sql`, and `database/shop_checkout_totals.sql` in that order after the existing ClothERP and catalogue migrations.
+The storefront is at `/` and `/shop`. All staff work through `/trade` with one Supabase Auth session. The previous workspace URLs redirect to the corresponding dashboard sections.
 
-For first-time setup, provision the owner's confirmed Supabase Auth account, sign in at `/trade`, and use Company setup to create the company and dispatch warehouse. As the project owner, authorize that company's verified UUID in the Supabase SQL editor before publishing:
+On a new database, apply the ClothERP and catalogue migrations, then apply `database/storefront.sql`, `database/shop_orders.sql`, `database/shop_checkout_totals.sql`, `database/shop_categories.sql`, and `database/hoor_staff_workspace.sql` in that order. Provision the Hoor Fashion company, dispatch warehouse and staff membership before enabling the storefront. Add the verified company ID to `cloth_private.ce_storefront_owners` to authorize the company for the storefront and the Hoor Fashion dashboard. Authorize the production `/trade?setup-password=1` URL in Supabase Auth for staff invitations.
 
-```sql
-insert into cloth_private.ce_storefront_owners (company_id)
-values ('<verified-company-uuid>');
-```
+Under **Products**, manage listings and categories, or import the supplied collection designs into a new store. The catalogue import skips existing SKUs. Confirm prices and receive inventory before accepting orders. Under **Settings → Storefront**, configure delivery fees, COD and the WhatsApp business number.
 
-In Store administration, set the two delivery fees, checkout channels, and WhatsApp number. Use ERP purchases to receive stock into the chosen warehouse and Catalog to publish each variant with its own prices, minimum, and photos. Variants sharing a company, style name, department, and category appear together on the storefront. Publish the storefront after configuring the store.
+The seven catalogue PDFs are represented by compressed static WebP assets on Cloudflare. Supabase stores the listing data and photo paths. Private inventory photos are compressed before upload, capped at 256 KiB and replaced at a stable path per inventory SKU. Original PDF files do not need to be deployed.
 
-Website COD creates a pending order. Confirm it after verifying the shipping address to reserve stock. Cancelling a reserved order makes those pieces available again. Marking an order delivered records the merchandise sale and COD payment in ClothERP. Delivery fees are tracked separately on the order. WhatsApp checkout opens a prefilled message. Staff enter received WhatsApp orders under Manual order and use the same order workflow.
+Website COD creates a pending order. Confirm after checking the shipping address to reserve stock. Cancelling a reserved order restores stock, and marking an order delivered records the merchandise sale and COD payment. Delivery fees are tracked separately on the order. For WhatsApp sales, enter the received order under **Orders → Manual order**.
