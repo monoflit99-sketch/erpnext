@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { photos } from '../shop/catalogue';
 
 export const regions = { dhaka: 'Inside Dhaka city', outside: 'Outside Dhaka city' };
 export const taka = amount => '৳' + Number(amount).toLocaleString('en-BD', { maximumFractionDigits: 2 });
@@ -94,15 +95,25 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
   }
 
   return <form className="hoor-checkout" onSubmit={finish}>
-    <h3>Delivery details</h3>
-    <CustomerFields zone={zone} setZone={setZone}/>
-    <dl className="checkout-totals">
-      <div><dt>Items subtotal</dt><dd>{taka(subtotal)}</dd></div>
-      <div><dt>Delivery fee</dt><dd>{taka(fee)}</dd></div>
-      <div><dt>Total</dt><dd>{taka(total)}</dd></div>
-    </dl>
-    {settings.cod_enabled && <button className="hoor-primary" disabled={busy} type="submit" value="cod">{busy ? 'Placing order…' : 'Place cash-on-delivery order'}</button>}
-    {settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Order on WhatsApp</button>}
-    {message && <p role="alert">{message}</p>}
+    <section className="hoor-delivery">
+      <h2>Delivery details</h2>
+      <CustomerFields zone={zone} setZone={setZone}/>
+      {message && <p className="hoor-note" role="alert">{message}</p>}
+    </section>
+    <section className="hoor-checkout-summary">
+      <h2>Order summary</h2>
+      <ul>{lines.map(row => <li key={row.id}>
+        {photos(row)[0] && <img src={photos(row)[0]} alt="" width="52" height="64"/>}
+        <span><strong>{row.name}</strong><small>{[row.colour, row.size].filter(Boolean).join(' / ')} · Qty {row.quantity}</small></span>
+        <strong>{taka(row.unit * row.quantity)}</strong>
+      </li>)}</ul>
+      <dl className="checkout-totals">
+        <div><dt>Items subtotal</dt><dd>{taka(subtotal)}</dd></div>
+        <div><dt>Delivery fee</dt><dd>{taka(fee)}</dd></div>
+        <div><dt>Total</dt><dd>{taka(total)}</dd></div>
+      </dl>
+      {settings.cod_enabled && <button className="hoor-primary" disabled={busy} type="submit" value="cod">{busy ? 'Placing order…' : 'Place cash-on-delivery order'}</button>}
+      {settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Order on WhatsApp</button>}
+    </section>
   </form>;
 }
