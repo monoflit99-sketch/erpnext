@@ -1,9 +1,341 @@
 'use client';
-import {useState,useEffect} from 'react';
-import {createClient} from '@supabase/supabase-js';
-const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,db=url&&key?createClient(url,key):null;
+
+import { useEffect, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { demo, money, photos, priceRange, productGroups } from './catalogue';
+import Checkout, { taka } from '../store/checkout';
 import './shop.css';
-const samples=[{id:'1',name:'Essential cotton tee',category:'T-shirts',price:220,minimum:12,colour:'Sand',size:'S–XXL',tone:'#c5b69d'},{id:'2',name:'Classic pique polo',category:'Polos',price:350,minimum:12,colour:'Navy',size:'S–XXL',tone:'#34465b'},{id:'3',name:'Everyday Oxford shirt',category:'Shirts',price:490,minimum:6,colour:'White',size:'M–XXL',tone:'#e7e4dc'},{id:'4',name:'Straight fit denim',category:'Denim',price:680,minimum:6,colour:'Indigo',size:'28–38',tone:'#526b87'}];
-const money=n=>new Intl.NumberFormat('en-BD',{style:'currency',currency:'BDT',maximumFractionDigits:0}).format(n);
-function Garment({p}){return <svg viewBox="0 0 240 220" role="img" aria-label={p.name+' illustration'}>{p.category==='Denim'?<path d="M75 22H165L179 202H133L120 99L107 202H61Z" fill={p.tone} stroke="#0002" strokeWidth="2"/>:<><path d="M86 25L48 42L18 89L56 111L72 87V198H168V87L184 111L222 89L192 42L154 25Q120 53 86 25Z" fill={p.tone} stroke="#0002" strokeWidth="2"/>{p.category!=='T-shirts'&&<path d="M86 25L120 49L154 25L145 66L120 51L95 66Z" fill="#ffffff55"/>}</>}</svg>}
-export default function Shop(){const [cat,C]=useState('All'),[search,S]=useState(''),[basket,B]=useState({}),[open,O]=useState(false);const [products,P]=useState([]),[session,U]=useState(null),[ready,R]=useState(false),[message,M]=useState(''),[busy,F]=useState(false),[sort,T]=useState('featured'),[saved,V]=useState([]),[onlySaved,W]=useState(false);useEffect(()=>{try{V(JSON.parse(localStorage.getItem('hoor-wishlist')||'[]'))}catch{}},[]);function toggleSaved(id){V(old=>{const next=old.includes(id)?old.filter(x=>x!==id):[...old,id];try{localStorage.setItem('hoor-wishlist',JSON.stringify(next))}catch{}return next})}useEffect(()=>{try{B(JSON.parse(localStorage.getItem('ce-shop-basket')||'{}'))}catch{}R(true);if(!db){M('Catalogue service unavailable');return}db.from('ce_shop_catalogue').select('id,name,category,size,colour,price,minimum').eq('published',true).then(r=>{if(r.error)M(r.error.message);else P(r.data.map(p=>({...p,tone:'#a6b2a1'})))});db.auth.getSession().then(r=>U(r.data.session));const {data}=db.auth.onAuthStateChange((_,s)=>U(s));return()=>data.subscription.unsubscribe()},[]);useEffect(()=>{if(ready)localStorage.setItem('ce-shop-basket',JSON.stringify(basket))},[basket,ready]);async function submit(){if(!session||busy||!lines.length)return;F(true);M('');try{const r=await db.from('ce_shop_requests').insert(lines.map(p=>({catalogue_id:p.id,quantity:basket[p.id]})));if(r.error)throw r.error;B({});M('Quotation requests submitted. Track them in your trade account.')}catch(e){M(e.message)}finally{F(false)}}const list=products.filter(p=>(!onlySaved||saved.includes(p.id))&&(cat==='All'||p.category===cat)&&[p.name,p.size,p.colour,p.category].join(' ').toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:0);const lines=products.filter(p=>basket[p.id]);const total=lines.reduce((a,p)=>a+p.price*basket[p.id],0);return <div className="wholesale"><div className="tradebar">TRADE EXCLUSIVE · WHOLESALE QUOTATIONS IN BDT</div><header className="shophead"><a className="shopbrand" href="/shop">HOOR<span> FASHION</span><small> WHOLESALE</small></a><a href="#collection">Collections</a><a href="/trade">Live catalogue & trade account</a><button aria-pressed={onlySaved} onClick={()=>{W(!onlySaved);C("All");S("");document.getElementById("collection")?.scrollIntoView({behavior:"smooth"})}}>Wishlist ({saved.length})</button><button onClick={()=>O(!open)}>Quote basket ({lines.length})</button></header><nav className="collectionnav" aria-label="Collections">{["All",...new Set(products.map(p=>p.category))].map(x=><a key={x} href="#collection" onClick={()=>C(x)}>{x==="All"?"Shop all":x}</a>)}<a href="/trade">Trade account</a></nav><div className="shophero"><div><small>THE TRADE COLLECTION</small><h1>Elegance in<br/>every collection.</h1><p>Curated apparel collections for independent retailers and growing brands. Discover your next collection.</p><a className="shopcta" href="#collection">Explore collection →</a></div><div className="herogarment"><Garment p={samples[0]}/></div></div><div className="shopbenefits"><span>Bulk quantity pricing</span><span>Size & colour ranges</span><span>Trade quotation basket</span></div><section id="collection"><small>TRADE CATALOGUE · PUBLISHED PRODUCTS</small><h2>The collection edit</h2><div className="shopfilters"><div>{['All',...new Set(products.map(p=>p.category))].map(c=><button className={cat===c?'active':''} key={c} onClick={()=>C(c)}>{c}</button>)}</div><input aria-label="Search products" placeholder="Search collection" value={search} onChange={e=>S(e.target.value)}/><select aria-label="Sort products" value={sort} onChange={e=>T(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div><p role="status">{message}</p><div className="shopgrid">{list.map(p=><article key={p.id}><div className="productart"><Garment p={p}/><span>MOQ {p.minimum}</span><button className="wishheart" aria-label={saved.includes(p.id)?"Remove from wishlist":"Save to wishlist"} aria-pressed={saved.includes(p.id)} onClick={()=>toggleSaved(p.id)}>{saved.includes(p.id)?"♥":"♡"}</button></div><small>{p.category} · {p.colour}</small><h3>{p.name}</h3><p>{p.size}</p><strong>{money(p.price)} <small>/ piece</small></strong><button onClick={()=>{B(b=>({...b,[p.id]:Math.min(100000,(b[p.id]||0)+p.minimum)}));O(true)}}>Add to quote +</button></article>)}</div>{!list.length&&<p>No matching published products.</p>}</section>{open&&<aside className="quotebasket"><header><h2>Quote basket</h2><button onClick={()=>O(false)} aria-label="Close basket">×</button></header>{lines.map(p=><div key={p.id}><strong>{p.name}</strong><label>Pieces (min {p.minimum})<input type="number" min={p.minimum} value={basket[p.id]} onChange={e=>B(b=>({...b,[p.id]:Math.min(100000,Math.max(p.minimum,Math.floor(Number(e.target.value)||p.minimum)))}))}/></label><button onClick={()=>B(b=>({...b,[p.id]:0}))}>Remove</button></div>)}<h3>Indicative total {money(total)}</h3><p>Review your quantities before requesting a quotation. No payment is collected and stock is not reserved.</p>{session?<button disabled={busy||!lines.length} onClick={submit}>{busy?'Submitting…':'Submit quotation requests'}</button>:<a className="shopcta" href="/trade">Sign in or register to submit</a>}<p role="status">{message}</p><button disabled={!lines.length} onClick={()=>{const blob=new Blob([['Hoor Fashion Wholesale indicative quotation',...lines.map(p=>p.name+' | '+basket[p.id]+' pcs | '+money(p.price*basket[p.id])), 'Total '+money(total)].join('\n')],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='wholesale-quote.txt';a.click();URL.revokeObjectURL(url)}}>Download quotation</button></aside>}<section className="tradeeditorial"><small>BUILT FOR YOUR BUSINESS</small><h2>From collection to commerce.</h2><p>Discover styles, build your bulk basket and request a quotation with your trade account.</p><a className="shopcta" href="/trade">Explore trade services</a></section><footer><div><strong>HOOR FASHION WHOLESALE</strong><p>Wholesale apparel · BDT</p></div><div><strong>Explore</strong><p><a href="#collection">Collections</a></p><p><a href="/trade">Trade account & requests</a></p></div><div><strong>Buying guide</strong><p>Choose products and minimum quantities.</p><p>Submit a quotation for staff review.</p></div></footer></div>}
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const db = url && key ? createClient(url, key) : null;
+const baseFields = 'id,company_id,name,category,size,colour,price,minimum';
+const departments = ['All', 'Women', 'Men'];
+
+async function publishedCatalogue(companyId) {
+  const all = [];
+  let fields = baseFields + ',department,retail_price,description,image_urls';
+  for (let start = 0; ; start += 500) {
+    const fetchPage = () => {
+      const query = db.from('ce_shop_catalogue').select(fields).eq('published', true);
+      if (companyId) query.eq('company_id', companyId);
+      return query.order('id').range(start, start + 499);
+    };
+    let result = await fetchPage();
+    if (start === 0 && result.error?.code === '42703') {
+      fields = baseFields;
+      result = await fetchPage();
+    }
+    if (result.error) throw result.error;
+    all.push(...result.data);
+    if (result.data.length < 500) return all;
+  }
+}
+
+function Icon({ name }) {
+  const drawings = {
+    search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>,
+    heart: <path d="M20.8 8.4c0 4.3-8.8 9.6-8.8 9.6s-8.8-5.3-8.8-9.6a4.6 4.6 0 0 1 8.8-2 4.6 4.6 0 0 1 8.8 2Z"/>,
+    bag: <><path d="M5 8h14l2 12H3L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
+    account: <><circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></>,
+    arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
+  };
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{drawings[name]}</svg>;
+}
+
+function Picture({ src, alt, priority = false }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <div className="hoor-no-photo">Photo unavailable</div>;
+  return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onError={() => setFailed(true)}/>;
+}
+
+function Prices({ wholesale, retail, retailFirst }) {
+  return <div className={'hoor-prices' + (retailFirst ? ' retail-first' : '')}>
+    <div><small>Wholesale / pc</small><strong>{wholesale}</strong></div>
+    <div><small>Individual / pc</small><strong>{retail}</strong></div>
+  </div>;
+}
+
+function ProductDetails({ product, sample, retailFirst, add, close, settings }) {
+  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [photo, setPhoto] = useState(0);
+  const variant = product.variants.find(row => row.id === variantId);
+  const mode = retailFirst ? 'retail' : 'wholesale';
+  const min = retailFirst ? 1 : variant.minimum;
+  const available = settings?.stock?.[variant.id] || 0;
+  const orderable = settings?.cod_enabled || settings?.whatsapp;
+  const gallery = [...new Set([...photos(variant), ...product.variants.flatMap(photos)])];
+  return <div className="hoor-details">
+    <div>
+      <div className="hoor-detail-photo"><Picture key={gallery[photo]} src={gallery[photo]} alt={variant.name}/></div>
+      {gallery.length > 1 && <div className="hoor-thumbs">{gallery.map((src, index) =>
+        <button key={src} aria-label={'Photo ' + (index + 1)} aria-pressed={photo === index} onClick={() => setPhoto(index)}>
+          <Picture src={src} alt=""/>
+        </button>)}</div>}
+    </div>
+    <div>
+      <p className="hoor-eyebrow">{product.department} {product.department && ' / '} {product.category}</p>
+      <h2 id="product-title">{product.name}</h2>
+      {variant.description && <p>{variant.description}</p>}
+      <Prices wholesale={money(variant.price)} retail={money(variant.retail_price)} retailFirst={retailFirst}/>
+      <label htmlFor="hoor-variant">Size and colour</label>
+      <select id="hoor-variant" value={variantId} onChange={event => { setVariantId(event.target.value); setPhoto(0); }}>
+        {product.variants.map((row, index) => <option key={row.id} value={row.id}>
+          {[row.colour, row.size].filter(Boolean).join(' / ') || 'Standard'}{product.variants.some(other => other.id !== row.id && other.colour === row.colour && other.size === row.size) ? ' (' + (index + 1) + ')' : ''}
+        </option>)}
+      </select>
+      <p>Wholesale minimum: {variant.minimum} pieces for this variant</p>
+      {sample ? <p className="hoor-note">Sample product for catalog preview.</p> : orderable ?
+        <><p>{available ? available + ' pieces available' : 'Out of stock'}</p>
+          <button className="hoor-primary" type="button" disabled={available < min || (retailFirst && variant.retail_price == null)}
+            onClick={() => { close(); add(variant, mode); }}>Add {min} to bag <Icon name="arrow"/></button></> :
+        <p className="hoor-note">Ordering is currently closed.</p>}
+    </div>
+  </div>;
+}
+
+function Dialog({ children, close, title, drawer = false }) {
+  return <dialog className={drawer ? 'hoor-dialog hoor-drawer' : 'hoor-dialog'} aria-labelledby={title}
+    ref={node => { if (node && !node.open) node.showModal(); }}
+    onCancel={event => { event.preventDefault(); close(); }}
+    onClick={event => { if (event.target === event.currentTarget) close(); }}>
+    <div className="hoor-dialog-body">
+      <button className="hoor-close" aria-label="Close" onClick={close}>×</button>
+      {children}
+    </div>
+  </dialog>;
+}
+
+export default function Shop() {
+  const [rows, setRows] = useState(null);
+  const [catalogueError, setCatalogueError] = useState(false);
+  const [department, setDepartment] = useState('All');
+  const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('featured');
+  const [retail, setRetail] = useState(false);
+  const [saved, setSaved] = useState([]);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [basket, setBasket] = useState({});
+  const [hydrated, setHydrated] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [basketOpen, setBasketOpen] = useState(false);
+  const [settings, setSettings] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+
+  useEffect(() => {
+    try {
+      const storedBasket = JSON.parse(localStorage.getItem('hoor-order-basket') || '{}');
+      const storedSaved = JSON.parse(localStorage.getItem('hoor-wishlist') || '[]');
+      if (storedBasket && typeof storedBasket === 'object' && !Array.isArray(storedBasket)) setBasket(storedBasket);
+      if (Array.isArray(storedSaved)) setSaved(storedSaved);
+    } catch {}
+    setHydrated(true);
+    if (!db) { setRows([]); return; }
+    let mounted = true;
+    (async () => {
+      const shop = await db.rpc('ce_shop_public');
+      if (shop.error) throw shop.error;
+      const data = shop.data ? await publishedCatalogue(shop.data.company_id) : [];
+      if (mounted) {
+        setRows(data);
+        setSettings(shop.data);
+      }
+    })().catch(() => {
+      if (mounted) { setCatalogueError(true); setRows([]); }
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem('hoor-order-basket', JSON.stringify(basket));
+      localStorage.setItem('hoor-wishlist', JSON.stringify(saved));
+    } catch {}
+  }, [basket, saved, hydrated]);
+
+  const preview = rows?.length === 0;
+  const products = productGroups(preview ? demo : rows || []);
+  const isSaved = product => product.variants.some(row => saved.includes(row.id));
+  const departmentProducts = products.filter(product => department === 'All' || product.department === department || product.department === 'Unisex');
+  const categories = [...new Set(departmentProducts.map(product => product.category))].sort();
+  const term = search.trim().toLowerCase();
+  const shown = departmentProducts.filter(product =>
+    (category === 'All' || product.category === category) &&
+    (!savedOnly || isSaved(product)) &&
+    product.variants.some(row => [row.name, row.category, row.department, row.colour, row.size, row.description]
+      .join(' ').toLowerCase().includes(term))
+  );
+  const sortPrice = product => Math.min(...product.variants.map(row => Number((retail ? row.retail_price : row.price) ?? Infinity)));
+  if (sort !== 'featured') shown.sort((a, b) => {
+    const first = sortPrice(a), second = sortPrice(b);
+    if (first === second) return 0;
+    if (!Number.isFinite(first)) return 1;
+    if (!Number.isFinite(second)) return -1;
+    return sort === 'low' ? first - second : second - first;
+  });
+  const brand = settings?.brand || 'Hoor Fashion';
+  const lines = (rows || []).filter(row => basket[row.id]?.quantity > 0).map(row => {
+    const { mode, quantity } = basket[row.id];
+    return { ...row, mode, quantity, min: mode === 'retail' ? 1 : row.minimum,
+      max: Math.min(settings?.stock?.[row.id] || 0, 10000), unit: mode === 'retail' ? row.retail_price : row.price };
+  });
+  const total = lines.reduce((sum, row) => sum + Number(row.unit) * row.quantity, 0);
+  const validBasket = lines.length > 0 && lines.every(row => row.quantity >= row.min && row.quantity <= row.max && row.unit != null);
+
+  function browse(value) {
+    setDepartment(value);
+    setCategory('All');
+    setSavedOnly(false);
+    setSearch('');
+  }
+
+  function toggleSaved(product) {
+    setSaved(current => product.variants.some(row => current.includes(row.id))
+      ? current.filter(id => !product.variants.some(row => row.id === id))
+      : [...current, product.variants[0].id]);
+  }
+
+  function add(row, mode) {
+    const minimum = mode === 'retail' ? 1 : row.minimum;
+    const available = Math.min(settings.stock[row.id], 10000);
+    setBasket(current => ({
+      ...current, [row.id]: {
+        mode, quantity: Math.min(available, (current[row.id]?.mode === mode ? current[row.id].quantity : 0) + minimum),
+      },
+    }));
+    setReceipt(null);
+    setBasketOpen(true);
+  }
+
+  async function refreshStock() {
+    if (!db) return;
+    const result = await db.rpc('ce_shop_public');
+    if (result.error) return;
+    setSettings(result.data);
+    if (result.data) {
+      try { setRows(await publishedCatalogue(result.data.company_id)); }
+      catch { setCatalogueError(true); }
+    }
+  }
+
+  return <main className="hoor">
+    <div className="hoor-top">{settings ? settings.announcement : 'Wholesale clothing for retailers across Bangladesh'}</div>
+    <header className="hoor-header">
+      <a href="#collection" className="hoor-header-search" aria-label="Search collection" onClick={() => document.getElementById('hoor-search')?.focus()}><Icon name="search"/><span>Search collection</span></a>
+      <a className="hoor-logo" href="/shop"><span>{brand.toUpperCase()}</span><small>WHOLESALE</small></a>
+      <div className="hoor-tools">
+        <a href="/trade" aria-label="Staff sign-in"><Icon name="account"/></a>
+        <a href="#collection" aria-label={savedOnly ? 'Show all products' : 'Show wishlist'} aria-current={savedOnly ? 'true' : undefined} onClick={() => { browse('All'); setSavedOnly(!savedOnly); }}><Icon name="heart"/></a>
+        <button aria-label={`Shopping bag, ${lines.length} variants`} onClick={() => setBasketOpen(true)}><Icon name="bag"/><span>{lines.length}</span></button>
+      </div>
+    </header>
+    <nav className="hoor-nav" aria-label="Shop navigation">
+      <a href="#collection" onClick={() => browse('All')}>Shop all</a>
+      <a href="#collection" onClick={() => browse('Women')}>Women</a>
+      <a href="#collection" onClick={() => browse('Men')}>Men</a>
+      <a href="#how-to-order">How to order</a>
+    </nav>
+
+    <div className="hoor-hero">
+      <div className="hoor-hero-copy">
+        <p className="hoor-eyebrow">WOMEN’S & MEN’S CLOTHING</p>
+        <h1>{settings?.headline || <>Stock your next<br/>collection.</>}</h1>
+        <p>{settings ? settings.intro : 'Discover ready-to-wear styles for your store. Compare wholesale and individual prices, choose your variants and order directly.'}</p>
+        <a className="hoor-primary" href="#collection" onClick={() => browse('All')}>Shop wholesale <Icon name="arrow"/></a>
+      </div>
+      <img src={settings?.hero_url || "/hoor/collection.webp"} alt="Hoor Fashion collection lookbook" fetchPriority="high"/>
+    </div>
+
+    <div className="hoor-trade-strip">
+      <span>Wholesale price per piece</span><span>Size and colour selection</span><span>Cash on delivery and WhatsApp</span>
+    </div>
+
+    <section className="hoor-collection" id="collection" aria-label="Clothing catalogue">
+      <div className="hoor-collection-head">
+        <div><p className="hoor-eyebrow">{preview ? 'CATALOGUE PREVIEW' : 'WHOLESALE CATALOGUE'}</p><h2>{savedOnly ? 'Your wishlist' : 'Shop the collection'}</h2></div>
+        <div className="hoor-switch" aria-label="Price display">
+          <button aria-pressed={!retail} onClick={() => setRetail(false)}>Wholesale</button>
+          <button aria-pressed={retail} onClick={() => setRetail(true)}>Individual</button>
+        </div>
+      </div>
+      {preview && <p className="hoor-note">{catalogueError ? 'The live catalogue is temporarily unavailable.' : 'The live catalogue has no published products yet.'} Sample styles and prices are shown below.</p>}
+      <div className="hoor-filters">
+        <div className="hoor-tabs" aria-label="Departments">{departments.map(value =>
+          <button key={value} aria-pressed={department === value} onClick={() => browse(value)}>{value === 'All' ? 'All styles' : value}</button>
+        )}</div>
+        <div className="hoor-inputs">
+          <input id="hoor-search" type="search" placeholder="Search styles" aria-label="Search styles" value={search} onChange={event => setSearch(event.target.value)}/>
+          <select aria-label="Category" value={category} onChange={event => setCategory(event.target.value)}>
+            <option value="All">All categories</option>{categories.map(value => <option key={value}>{value}</option>)}
+          </select>
+          <select aria-label="Sort styles" value={sort} onChange={event => setSort(event.target.value)}>
+            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          </select>
+        </div>
+      </div>
+      {rows === null && <p role="status">Loading collection…</p>}
+      {rows !== null && shown.length === 0 && <p role="status">No matching styles.</p>}
+      <div className="hoor-grid">{shown.map(product => {
+        const src = product.variants.flatMap(photos)[0];
+        const minimum = Math.min(...product.variants.map(row => row.minimum));
+        return <article key={product.key}>
+          <div className="hoor-card-media">
+            <button className="hoor-card-image" aria-label={'View ' + product.name} onClick={() => setSelected(product)}>
+              <Picture key={src} src={src} alt={product.name}/>
+            </button>
+            <span className="hoor-moq">Min. {minimum} pcs</span>
+            <button className="hoor-save" aria-label={isSaved(product) ? 'Remove ' + product.name + ' from wishlist' : 'Save ' + product.name} aria-pressed={isSaved(product)} onClick={() => toggleSaved(product)}><Icon name="heart"/></button>
+          </div>
+          <p className="hoor-eyebrow">{[product.department, product.category].filter(Boolean).join(' / ')}</p>
+          <h3><button onClick={() => setSelected(product)}>{product.name}</button></h3>
+          <Prices wholesale={priceRange(product.variants, 'price')} retail={priceRange(product.variants, 'retail_price')} retailFirst={retail}/>
+          <button className="hoor-view" onClick={() => setSelected(product)}>View details <Icon name="arrow"/></button>
+        </article>;
+      })}</div>
+    </section>
+
+    <section id="how-to-order" className="hoor-guide">
+      <div><p className="hoor-eyebrow">FOR RETAILERS</p><h2>How to order wholesale</h2></div>
+      <ol><li>Choose a style, size and colour.</li><li>Meet the minimum quantity for each wholesale variant.</li><li>Enter your address and order with COD or WhatsApp when available.</li></ol>
+      <a className="hoor-primary" href="#collection">Shop wholesale <Icon name="arrow"/></a>
+    </section>
+    <footer className="hoor-footer"><a className="hoor-logo" href="/shop"><span>{brand.toUpperCase()}</span><small>WHOLESALE</small></a><a href="#collection">Collections</a><a href="/trade">Staff sign-in</a></footer>
+
+    {selected && <Dialog title="product-title" close={() => setSelected(null)}>
+      <ProductDetails product={selected} sample={preview} retailFirst={retail} settings={settings} add={add} close={() => setSelected(null)}/>
+    </Dialog>}
+    {basketOpen && <Dialog title="basket-title" drawer close={() => setBasketOpen(false)}>
+      <h2 id="basket-title" lang="bn">আপনার শপিং ব্যাগ</h2>
+      {receipt && <div className="hoor-note" role="status" lang="bn">
+        অর্ডার গ্রহণ করা হয়েছে। নিশ্চিত করতে আমাদের টিম যোগাযোগ করবে।
+        <p>অর্ডার নম্বর: <strong>{receipt.id.slice(0, 8).toUpperCase()}</strong> · সর্বমোট {taka(Number(receipt.subtotal) + Number(receipt.delivery_fee))}</p>
+      </div>}
+      {!receipt && lines.length === 0 && <p lang="bn">আপনার ব্যাগ খালি।</p>}
+      {lines.map(row => <div key={row.id} className="hoor-basket-line">
+        <strong>{row.name}</strong>
+        <p>{[row.colour, row.size].filter(Boolean).join(' / ')} · {money(row.unit)} / pc · {row.mode === 'retail' ? 'Individual' : 'Wholesale'}</p>
+        <label htmlFor={'qty-' + row.id}>Pieces (min. {row.min}, available {row.max})</label>
+        <input id={'qty-' + row.id} type="number" min={row.min} max={Math.max(row.min, row.max)} step="1" key={row.quantity}
+          defaultValue={row.quantity} onBlur={event => {
+            const quantity = Math.max(row.min, Math.min(row.max, Math.floor(Number(event.target.value) || row.min)));
+            event.target.value = quantity;
+            setBasket(current => ({ ...current, [row.id]: { mode: row.mode, quantity } }));
+          }} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }}/>
+        <button className="hoor-remove" onClick={() => setBasket(current => {
+          const next = { ...current };
+          delete next[row.id];
+          return next;
+        })}>Remove</button>
+      </div>)}
+      {lines.length > 0 && !validBasket && <p role="status" lang="bn">স্টক বা দাম পরিবর্তন হয়েছে। ব্যাগের পরিমাণ ও পণ্য যাচাই করুন।</p>}
+      {validBasket && settings && (settings.cod_enabled || settings.whatsapp) &&
+        <Checkout db={db} settings={settings} lines={lines} subtotal={total} refresh={refreshStock} complete={data => {
+          setReceipt(data);
+          setBasket({});
+          refreshStock();
+        }}/>}
+    </Dialog>}
+  </main>;
+}
