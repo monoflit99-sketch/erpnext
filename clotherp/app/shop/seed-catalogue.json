@@ -1006,5 +1006,305 @@
       "/hoor/catalogue/ruhay-sukhan-12-front.webp",
       "/hoor/catalogue/ruhay-sukhan-12-detail.webp"
     ]
+  },
+  {
+    "id": "FIRDOUS-D1131",
+    "name": "Firdous Zephyr — D1131",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Cream and Blush",
+    "size": "Unstitched",
+    "price": 1650,
+    "retail_price": 2300,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1131-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1132",
+    "name": "Firdous Zephyr — D1132",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Grey and Powder Blue",
+    "size": "Unstitched",
+    "price": 1725,
+    "retail_price": 2375,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1132-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1133",
+    "name": "Firdous Zephyr — D1133",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Black and Ivory",
+    "size": "Unstitched",
+    "price": 1800,
+    "retail_price": 2450,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1133-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1134",
+    "name": "Firdous Zephyr — D1134",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Coral and Magenta",
+    "size": "Unstitched",
+    "price": 1875,
+    "retail_price": 2525,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1134-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1135",
+    "name": "Firdous Zephyr — D1135",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Taupe and Pink",
+    "size": "Unstitched",
+    "price": 1650,
+    "retail_price": 2300,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1135-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1136",
+    "name": "Firdous Zephyr — D1136",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Sky Blue and Indigo",
+    "size": "Unstitched",
+    "price": 1725,
+    "retail_price": 2375,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1136-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1137",
+    "name": "Firdous Zephyr — D1137",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Dark Teal and Grey",
+    "size": "Unstitched",
+    "price": 1800,
+    "retail_price": 2450,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1137-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1138",
+    "name": "Firdous Zephyr — D1138",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Navy and Blush",
+    "size": "Unstitched",
+    "price": 1875,
+    "retail_price": 2525,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1138-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1139",
+    "name": "Firdous Zephyr — D1139",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Dusty Pink and Ivory",
+    "size": "Unstitched",
+    "price": 1650,
+    "retail_price": 2300,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1139-front.webp"
+    ]
+  },
+  {
+    "id": "FIRDOUS-D1140",
+    "name": "Firdous Zephyr — D1140",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Olive and Cream",
+    "size": "Unstitched",
+    "price": 1725,
+    "retail_price": 2375,
+    "minimum": 6,
+    "description": "Firdous Zephyr three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 42 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/firdous-d1140-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1171A",
+    "name": "Khaadi — SS1171A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Sky Blue and Lilac",
+    "size": "Unstitched",
+    "price": 1750,
+    "retail_price": 2400,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1171a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1172A",
+    "name": "Khaadi — SS1172A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Indigo and Taupe",
+    "size": "Unstitched",
+    "price": 1825,
+    "retail_price": 2475,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1172a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1173A",
+    "name": "Khaadi — SS1173A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Ivory, Black and Burgundy",
+    "size": "Unstitched",
+    "price": 1900,
+    "retail_price": 2550,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1173a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1174A",
+    "name": "Khaadi — SS1174A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Navy and Ochre",
+    "size": "Unstitched",
+    "price": 1975,
+    "retail_price": 2625,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1174a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1175A",
+    "name": "Khaadi — SS1175A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Crimson and Green",
+    "size": "Unstitched",
+    "price": 1750,
+    "retail_price": 2400,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1175a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1176A",
+    "name": "Khaadi — SS1176A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Black, White and Red",
+    "size": "Unstitched",
+    "price": 1825,
+    "retail_price": 2475,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1176a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1177A",
+    "name": "Khaadi — SS1177A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Red and Cream",
+    "size": "Unstitched",
+    "price": 1900,
+    "retail_price": 2550,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1177a-front.webp"
+    ]
+  },
+  {
+    "id": "KHAADI-SS1178A",
+    "name": "Khaadi — SS1178A",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Ivory and Charcoal",
+    "size": "Unstitched",
+    "price": 1975,
+    "retail_price": 2625,
+    "minimum": 6,
+    "description": "Khaadi three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/khaadi-ss1178a-front.webp"
+    ]
+  },
+  {
+    "id": "ZELLBURY-3012",
+    "name": "Zellbury Tunics — 3012",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Beige and Black",
+    "size": "Unstitched",
+    "price": 1700,
+    "retail_price": 2350,
+    "minimum": 6,
+    "description": "Zellbury Tunics three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/zellbury-3012-front.webp"
+    ]
+  },
+  {
+    "id": "ZELLBURY-3014",
+    "name": "Zellbury Tunics — 3014",
+    "department": "Women",
+    "category": "Signature Lawn",
+    "colour": "Navy and Beige",
+    "size": "Unstitched",
+    "price": 1775,
+    "retail_price": 2425,
+    "minimum": 6,
+    "description": "Zellbury Tunics three-piece printed lawn fabric set. Includes a 3 m printed lawn top, 2.5 m printed cambric bottom and 2.5 m printed lawn dupatta. Each fabric is 40 inches wide.",
+    "image_urls": [
+      "/hoor/catalogue/zellbury-3014-front.webp"
+    ]
   }
 ]

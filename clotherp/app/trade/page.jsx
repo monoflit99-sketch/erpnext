@@ -182,7 +182,7 @@ function Listings({ items, catalogue, categories, company, stock, submit, busy }
   const hasMissingDesigns = designs.some(row => !knownSkus.has(row.id.toUpperCase()));
   return <>
     {hasMissingDesigns && <form onSubmit={event => submit(event, () => db.rpc('ce_import_shop_catalogue', { c: company, designs }))}>
-      <button className="staff-action" disabled={busy}>Import the seven collections</button>
+      <button className="staff-action" disabled={busy}>Import catalogue designs</button>
       <p>Adds new designs with provisional prices. Existing SKUs and prices are preserved.</p>
     </form>}
     <label>Find inventory SKU<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by SKU or name"/></label>
