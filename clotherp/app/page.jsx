@@ -1,1 +1,3 @@
-export { default } from './shop/page';
+import Storefront from './shop/storefront';
+
+export default function HomePage() { return <Storefront view="home"/>; }

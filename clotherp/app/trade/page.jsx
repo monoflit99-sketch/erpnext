@@ -6,7 +6,7 @@ import Operations from './operations';
 import Finance from './finance';
 import { InvoicePayments, ProductCreate, WorkspaceRecords } from './records';
 import designs from '../shop/seed-catalogue.json';
-import { money } from '../shop/catalogue';
+import { money, photos } from '../shop/catalogue';
 import { CustomerFields, orderError, readCustomer, regions } from '../store/checkout';
 import './staff.css';
 
@@ -16,6 +16,23 @@ const transitions = {
   confirmed: [['shipped', 'Mark shipped'], ['cancelled', 'Cancel and restore stock']],
   shipped: [['delivered', 'Record delivery and COD payment'], ['cancelled', 'Cancel and restore stock']],
 };
+
+const dashboardIcons = {
+  Overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  Orders: 'M6 4h12v17H6zM9 8h6m-6 4h6m-6 4h4',
+  Products: 'M4 5h8l8 8-7 7-9-9V5zm4 3h.01',
+  Stock: 'M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4m-9 4v10',
+  Finance: 'M4 19h16M7 15v-4m5 4V5m5 10V8',
+  Settings: 'M4 7h16M4 17h16m-11-13v6m6 4v6',
+  Menu: 'M4 6h16M4 12h16M4 18h16',
+  Arrow: 'M4 12h15m-5-5 5 5-5 5',
+};
+
+function StaffIcon({ name }) {
+  return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={dashboardIcons[name]}/>
+  </svg>;
+}
 
 function Result({ children }) {
   return <p className="staff-status" role="status">{children}</p>;
@@ -178,18 +195,35 @@ function Listings({ items, catalogue, categories, company, stock, submit, busy }
   const [selected, setSelected] = useState('');
   const item = items.find(row => row.id === selected);
   const listing = catalogue.find(row => row.item_id === selected);
+  const [visible, setVisible] = useState(15);
+  const listingsByItem = new Map(catalogue.map(row => [row.item_id, row]));
   const knownSkus = new Set(items.map(row => row.sku));
   const hasMissingDesigns = designs.some(row => !knownSkus.has(row.id.toUpperCase()));
+  const term = search.trim().toLowerCase();
+  const matching = items.filter(row => [row.sku, formatTitle(row), listingsByItem.get(row.id)?.name]
+    .join(' ').toLowerCase().includes(term)).sort((a, b) => a.sku.localeCompare(b.sku, undefined, { numeric: true }));
   return <>
-    {hasMissingDesigns && <form onSubmit={event => submit(event, () => db.rpc('ce_import_shop_catalogue', { c: company, designs }))}>
+    {!item && hasMissingDesigns && <form onSubmit={event => submit(event, () => db.rpc('ce_import_shop_catalogue', { c: company, designs }))}>
       <button className="staff-action" disabled={busy}>Import catalogue designs</button>
       <p>Adds new designs with provisional prices. Existing SKUs and prices are preserved.</p>
     </form>}
-    <label>Find inventory SKU<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by SKU or name"/></label>
-    <label>Variant<select value={selected} onChange={event => setSelected(event.target.value)}>
-      <option value="">Choose a variant</option>{items.filter(row => row.id === selected || formatTitle(row).toLowerCase().includes(search.trim().toLowerCase()) || row.sku.toLowerCase().includes(search.trim().toLowerCase())).map(row =>
-        <option key={row.id} value={row.id}>{row.sku} · {formatTitle(row)} · {stock.get(row.id) ?? 0} in stock</option>)}
-    </select></label>
+    {!item && <>
+      <label>Find inventory SKU<input type="search" value={search} onChange={event => { setSearch(event.target.value); setVisible(15); }} placeholder="Search by SKU or name"/></label>
+      {matching.length === 0 ? <p role="status">No products match.</p> : <div className="staff-scroll"><table className="staff-catalogue-table">
+        <thead><tr><th>Product</th><th>Wholesale</th><th>Stock</th><th>Storefront</th><th><span className="staff-sr">Action</span></th></tr></thead>
+        <tbody>{matching.slice(0, visible).map(row => {
+          const entry = listingsByItem.get(row.id);
+          const photo = entry && photos(entry)[0];
+          return <tr key={row.id}>
+            <td><div className="staff-table-product">{photo && <img src={photo} alt="" loading="lazy"/>}<span><strong>{entry?.name || row.name}</strong><small>{row.sku}</small></span></div></td>
+            <td>{money(entry?.price ?? row.wholesale_price)}</td><td>{stock.get(row.id) ?? 0}</td>
+            <td><span className={'staff-pill' + (entry?.published ? ' is-live' : '')}>{entry?.published ? 'Published' : 'Hidden'}</span></td>
+            <td><button className="staff-secondary" aria-label={'Edit ' + row.sku} onClick={() => setSelected(row.id)}>Edit</button></td>
+          </tr>;
+        })}</tbody></table></div>}
+      {matching.length > visible && <button className="staff-secondary staff-more" onClick={() => setVisible(current => current + 15)}>Show more products</button>}
+    </>}
+    {item && <div className="staff-edit-heading"><button className="staff-secondary" onClick={() => setSelected('')}>Back to products</button><h3>{item.sku}</h3></div>}
     {item && <form key={selected} className="staff-form" onSubmit={event => submit(event, form => db.from('ce_shop_catalogue').upsert({
       company_id: company, item_id: item.id, name: String(form.get('name')).trim(), size: item.size, colour: item.colour,
       department: form.get('department'), category: String(form.get('category')).trim(),
@@ -247,6 +281,7 @@ function OrderList({ orders, submit, busy, company, offset, setOffset, filter, s
 }
 
 export default function Trade() {
+  const [sideOpen, setSideOpen] = useState(false);
   const [setupPassword, setSetupPassword] = useState(false);
   const [session, setSession] = useState(undefined);
   const [workspace, setWorkspace] = useState(undefined);
@@ -255,6 +290,7 @@ export default function Trade() {
   const [warehouse, setWarehouse] = useState('');
   const [data, setData] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [recentOrders, setRecentOrders] = useState(null);
   const [filter, setFilter] = useState('');
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -279,6 +315,7 @@ export default function Trade() {
     setView(nextView);
     setTab(nextTab);
     setMessage('');
+    setSideOpen(false);
     const query = new URLSearchParams({ view: nextView });
     if (nextTab) query.set('section', nextTab);
     window.history.replaceState(null, '', '/trade?' + query);
@@ -296,6 +333,7 @@ export default function Trade() {
         setWorkspace(undefined);
         setData(null);
         setOrders([]);
+        setRecentOrders(null);
       }
       setSession(next);
     });
@@ -341,6 +379,19 @@ export default function Trade() {
     return () => { current = false; };
   }, [company, filter, offset, revision, userId, canSell, activeView]);
 
+  useEffect(() => {
+    if (!company || !userId || !canSell || activeView !== 'Overview') return;
+    let current = true;
+    setRecentOrders(null);
+    db.from('ce_shop_orders').select('id,customer,status,subtotal,delivery_fee,created_at').eq('company_id', company)
+      .order('created_at', { ascending: false }).order('id').limit(5).then(result => {
+        if (!current) return;
+        if (result.error) setMessage(result.error.message);
+        else setRecentOrders(result.data);
+      });
+    return () => { current = false; };
+  }, [company, revision, userId, canSell, activeView]);
+
   async function submit(event, action) {
     event.preventDefault();
     if (busy) return;
@@ -384,47 +435,89 @@ export default function Trade() {
     <button className="staff-action" disabled={busy}>Save password</button>
   </form>;
 
-  return <main className="staff">
-    <header className="staff-header">
-      <div><p>HOOR FASHION WHOLESALE</p><h1>Store admin</h1></div>
-      <div className="staff-header-actions">
-        <a href="/shop">View store</a>
-        {session && <button className="staff-secondary" onClick={async () => {
-          const result = await db.auth.signOut();
-          if (result.error) { setMessage(result.error.message); return; }
-          setWorkspace(undefined); setData(null); setOrders([]); setMessage('');
-        }}>Sign out</button>}
+  const dashboard = session && workspace && !setupPassword;
+  const dashboardNav = <nav className="staff-nav" aria-label="Dashboard">
+    {Object.keys(sections).map(entry => <button key={entry} type="button" aria-current={activeView === entry ? 'page' : undefined}
+      onClick={() => navigate(entry)}><StaffIcon name={entry}/>{entry}</button>)}
+  </nav>;
+  const publishedCount = data?.catalogue.filter(row => row.published).length ?? 0;
+  const dispatchReady = data?.settings?.active && (data.settings.cod_enabled || data.settings.whatsapp);
+  const stockedCount = data?.items.filter(row => (warehouseStock.get(row.id) ?? 0) > 0).length ?? 0;
+
+  return <main className={'staff' + (dashboard ? ' staff-workspace' : ' staff-auth')}>
+    {dashboard ? <>
+      <div className="staff-rail">
+        <div className="staff-brand"><span>H</span><div><strong>Hoor Fashion</strong><small>Store administration</small></div></div>
+        {dashboardNav}
+        <a className="staff-store-link" href="/shop">View storefront <StaffIcon name="Arrow"/></a>
       </div>
-    </header>
-    {message && <Result>{message}</Result>}
-    {!db ? <Result>Store service is unavailable.</Result> : session === undefined ? <Result>Loading…</Result> :
-      setupPassword && session ? <section className="staff-login"><h2>Set your staff password</h2>{passwordForm}</section> :
-      !session ? <section className="staff-login"><h2>Sign in</h2><form onSubmit={event => submit(event, form =>
-        db.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') })
-      )}>
-        <label>Email<input name="email" type="email" autoComplete="username" required/></label>
-        <label>Password<input name="password" type="password" autoComplete="current-password" required/></label>
-        <button className="staff-action" disabled={busy}>Sign in</button>
-      </form></section> : workspace === undefined ? <Result>Opening dashboard…</Result> :
-      !workspace ? <Result>This account has no Hoor Fashion staff access.</Result> : <>
-        <nav className="staff-nav" aria-label="Dashboard">
-          {Object.keys(sections).map(entry => <button key={entry} type="button" aria-current={activeView === entry ? 'page' : undefined}
-            onClick={() => navigate(entry)}>{entry}</button>)}
-        </nav>
+      {sideOpen && <dialog className="staff-mobile-dialog" aria-labelledby="staff-menu-title"
+        ref={node => { if (node && !node.open) node.showModal(); }}
+        onCancel={event => { event.preventDefault(); setSideOpen(false); }}
+        onClick={event => { if (event.target === event.currentTarget) setSideOpen(false); }}>
+        <header><strong id="staff-menu-title">Hoor Fashion</strong><button className="staff-secondary" onClick={() => setSideOpen(false)} aria-label="Close dashboard menu">×</button></header>
+        {dashboardNav}
+        <a className="staff-store-link" href="/shop">View storefront <StaffIcon name="Arrow"/></a>
+      </dialog>}
+    </> : <div className="staff-auth-art" aria-hidden="true"><img src="/hoor/catalogue/sahil-01-front.webp" alt=""/></div>}
+    <div className="staff-content">
+      <header className="staff-header">
+        <div className="staff-header-title">
+          {dashboard && <button className="staff-menu-button" aria-label="Open dashboard menu" onClick={() => setSideOpen(true)}><StaffIcon name="Menu"/></button>}
+          <div>{!dashboard && <p>HOOR FASHION WHOLESALE</p>}<h1>{dashboard ? activeView : 'Store admin'}</h1></div>
+        </div>
+        <div className="staff-header-actions">
+          {!dashboard && <a href="/shop">View store</a>}
+          {session && <><span className="staff-role">{role || 'Staff'}</span><button className="staff-secondary" onClick={async () => {
+            const result = await db.auth.signOut();
+            if (result.error) { setMessage(result.error.message); return; }
+            setWorkspace(undefined); setData(null); setOrders([]); setMessage('');
+          }}>Sign out</button></>}
+        </div>
+      </header>
+      {message && <Result>{message}</Result>}
+      {!db ? <Result>Store service is unavailable.</Result> : session === undefined ? <Result>Loading…</Result> :
+        setupPassword && session ? <section className="staff-login"><h2>Set your staff password</h2>{passwordForm}</section> :
+        !session ? <section className="staff-login"><h2>Sign in</h2><form onSubmit={event => submit(event, form =>
+          db.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') })
+        )}>
+          <label>Email<input name="email" type="email" autoComplete="username" required/></label>
+          <label>Password<input name="password" type="password" autoComplete="current-password" required/></label>
+          <button className="staff-action" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        </form></section> : workspace === undefined ? <Result>Opening dashboard…</Result> :
+        !workspace ? <Result>This account has no Hoor Fashion staff access.</Result> : <>
         {sections[activeView].length > 1 && <nav className="staff-tabs" aria-label={activeView + ' tools'}>
           {sections[activeView].map(entry => <button key={entry} className="staff-secondary" aria-pressed={entry === activeTab}
             onClick={() => navigate(activeView, entry)}>{entry}</button>)}
         </nav>}
         {data?.company !== company ? <Result>Loading store data…</Result> :
           <section className="staff-panel" key={activeView + (activeTab ?? '')}>
-            <h2>{activeTab || activeView}</h2>
-            {activeView === 'Overview' && <div className="staff-overview">
-              {canSell && <button onClick={() => navigate('Orders')}><strong>Orders</strong><span>Review orders and enter phone or WhatsApp sales</span></button>}
-              {canManage && <button onClick={() => navigate('Products')}><strong>{data.catalogue.filter(row => row.published).length} published listings</strong><span>Manage products, prices and categories</span></button>}
-              {canSell && <button onClick={() => navigate('Stock')}><strong>{data.items.length} inventory SKUs</strong><span>Check stock and record purchases</span></button>}
-              {canFinance && <button onClick={() => navigate('Finance')}><strong>Finance</strong><span>Review reports, invoices and payments</span></button>}
-              {canManage && <button onClick={() => navigate('Settings')}><strong>Store settings</strong><span>Manage delivery and checkout</span></button>}
-            </div>}
+            {activeTab && activeTab !== activeView && <h2>{activeTab}</h2>}
+            {activeView === 'Overview' && <>
+              <div className="staff-metrics">
+                {canManage && <div><StaffIcon name="Products"/><span>Published listings</span><strong>{publishedCount}</strong></div>}
+                {canSell && <div><StaffIcon name="Stock"/><span>SKUs in stock</span><strong>{stockedCount}<small> / {data.items.length}</small></strong></div>}
+                {canManage && <div><StaffIcon name="Settings"/><span>Storefront checkout</span><strong>{dispatchReady ? 'Open' : 'Closed'}</strong></div>}
+              </div>
+              <h2>Quick actions</h2>
+              <div className="staff-overview">
+                {canSell && <button onClick={() => navigate('Orders')}><StaffIcon name="Orders"/><strong>Review orders</strong><StaffIcon name="Arrow"/></button>}
+                {canManage && <button onClick={() => navigate('Products')}><StaffIcon name="Products"/><strong>Edit products and prices</strong><StaffIcon name="Arrow"/></button>}
+                {canSell && <button onClick={() => navigate('Stock')}><StaffIcon name="Stock"/><strong>Check inventory</strong><StaffIcon name="Arrow"/></button>}
+                {canFinance && <button onClick={() => navigate('Finance')}><StaffIcon name="Finance"/><strong>View finance reports</strong><StaffIcon name="Arrow"/></button>}
+                {canManage && <button onClick={() => navigate('Settings')}><StaffIcon name="Settings"/><strong>Manage checkout</strong><StaffIcon name="Arrow"/></button>}
+              </div>
+              {canSell && <div className="staff-recent">
+                <header><h2>Recent orders</h2><button className="staff-secondary" onClick={() => navigate('Orders')}>All orders</button></header>
+                {recentOrders === null ? <p role="status">Loading orders…</p> : recentOrders.length === 0 ? <p>No orders yet.</p> :
+                  <div className="staff-scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+                    <tbody>{recentOrders.map(order => <tr key={order.id}>
+                      <td>#{order.id.slice(0,8).toUpperCase()}</td><td>{order.customer}</td>
+                      <td><span className="staff-pill">{order.status}</span></td>
+                      <td>{money(Number(order.subtotal) + Number(order.delivery_fee))}</td>
+                    </tr>)}</tbody></table></div>}
+              </div>}
+            </>}
             {activeTab === 'Orders' && <OrderList orders={orders} submit={submit} busy={busy} company={company} offset={offset} setOffset={setOffset} filter={filter} setFilter={setFilter}/>}
             {activeTab === 'Manual order' && <ManualOrder company={company} catalogue={data.catalogue} stock={stock} settings={data.settings} submit={submit} busy={busy} done={() => { navigate('Orders'); setOffset(0); setFilter(''); }}/>}
             {activeTab === 'Inventory' && <>
@@ -447,6 +540,7 @@ export default function Trade() {
             {['Contacts', 'Warehouses', 'Staff access'].includes(activeTab) && <WorkspaceRecords section={activeTab} company={company} locations={data.locations} submit={submit} busy={busy} revision={revision} user={session.user}/>}
             {activeTab === 'Password' && passwordForm}
           </section>}
-      </>}
+        </>}
+    </div>
   </main>;
 }
