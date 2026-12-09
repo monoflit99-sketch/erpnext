@@ -5,14 +5,14 @@ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPAB
 const db=url&&key?createClient(url,key):null;
 export default function Company(){
 const [session,S]=useState(null),[companies,C]=useState([]),[company,Q]=useState(''),[data,D]=useState({}),[msg,M]=useState(''),[busy,B]=useState(false),[kind,K]=useState('sale');
-const tables=['members','parties','items','locations','balances','invoices','lines','payments'];
+const tables=['members','parties','items','locations','balances','invoices','lines','payments','refunds'];
 async function loadCompanies(){const r=await db.from('ce_companies').select('*');if(r.error)throw r.error;C(r.data);Q(c=>r.data.some(x=>x.id===c)?c:r.data[0]?.id||'')}
 async function load(c){const results=await Promise.all(tables.map(t=>db.from('ce_'+t).select('*').eq('company_id',c).limit(1000)));if(results.some(r=>r.error))throw results.find(r=>r.error).error;D(Object.fromEntries(tables.map((t,i)=>[t,results[i].data])))}
 useEffect(()=>{if(!db)return;db.auth.getSession().then(r=>S(r.data.session));const {data}=db.auth.onAuthStateChange((_,s)=>{S(s);if(!s){D({});C([]);Q('')}});return()=>data.subscription.unsubscribe()},[]);
 useEffect(()=>{if(session)loadCompanies().catch(e=>M(e.message))},[session?.user?.id]);
 useEffect(()=>{D({});if(company&&session)load(company).catch(e=>M(e.message))},[company,session?.user?.id]);
 async function run(e,fn){e.preventDefault();if(busy)return;B(true);M('');try{const r=await fn(Object.fromEntries(new FormData(e.currentTarget)));if(r.error)throw r.error;await loadCompanies();if(company)await load(company);M('Saved successfully')}catch(err){M(err.message)}finally{B(false)}}
-const rows=t=>data[t]||[],role=rows('members').find(x=>x.user_id===session?.user.id)?.role,manager=['admin','manager'].includes(role),money=x=>new Intl.NumberFormat('en-BD',{style:'currency',currency:'BDT'}).format(x),due=i=>Number(i.total)-rows('payments').filter(p=>p.invoice_id===i.id).reduce((a,p)=>a+Number(p.amount),0);
+const rows=t=>data[t]||[],role=rows('members').find(x=>x.user_id===session?.user.id)?.role,manager=['admin','manager'].includes(role),money=x=>new Intl.NumberFormat('en-BD',{style:'currency',currency:'BDT'}).format(x),due=i=>Number(i.total)-rows('payments').filter(p=>p.invoice_id===i.id).reduce((a,p)=>a+Number(p.amount),0)+rows('refunds').filter(p=>p.invoice_id===i.id).reduce((a,p)=>a+Number(p.amount),0);
 const input=(n,type='text',extra={})=><label key={n}>{n}<input name={n} type={type} required {...extra}/></label>;
 const select=(n,items,label=x=>x.name)=><label>{n}<select name={n} required><option value="">Select</option>{items.map(x=><option key={x.id} value={x.id}>{label(x)}</option>)}</select></label>;
 const insert=(t,f)=>db.from('ce_'+t).insert({...f,company_id:company});
