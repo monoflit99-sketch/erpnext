@@ -63,8 +63,9 @@ function Picture({ src, alt, priority = false }) {
   return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onError={() => setFailed(true)}/>;
 }
 
-function ProductDetails({ product, retailFirst, setRetail, add, settings, saved, toggleSaved }) {
+function ProductDetails({ product, retailFirst, setRetail, add, addMany, settings, saved, toggleSaved }) {
   const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [matrix, setMatrix] = useState({});
   const [photo, setPhoto] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [quantity, setQuantity] = useState(null);
@@ -116,6 +117,7 @@ function ProductDetails({ product, retailFirst, setRetail, add, settings, saved,
         <button className="hoor-secondary hoor-detail-save" type="button" aria-pressed={saved}
           aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSaved}><Icon name="heart"/></button>
       </div>
+      {!retailFirst && orderable && product.variants.length > 1 && <details className="hoor-product-description"><summary>Bulk order multiple variants</summary><p>Enter quantities for each size and colour. Leave unwanted variants at zero.</p><div style={{display:'grid',gap:12}}>{product.variants.map(row=>{const stock=Math.min(settings?.stock?.[row.id]||0,10000);const qty=matrix[row.id]||0;return <label key={row.id} style={{display:'grid',gap:4}}>{[row.colour,row.size].filter(Boolean).join(' / ')||row.name} · {money(row.price)} / pc · Min. {row.minimum} · Available {stock}<input type="number" min="0" max={stock} step="1" disabled={stock<row.minimum||row.price==null} value={qty} onChange={e=>setMatrix(old=>({...old,[row.id]:Number(e.target.value)}))}/></label>})}</div><p aria-live="polite">Estimated subtotal: {money(product.variants.reduce((sum,row)=>sum+(matrix[row.id]||0)*Number(row.price),0))}</p><button className="hoor-primary" disabled={!product.variants.some(row=>matrix[row.id]>0)||product.variants.some(row=>{const q=matrix[row.id]||0;return q!==0&&(!Number.isInteger(q)||q<row.minimum||q>Math.min(settings?.stock?.[row.id]||0,10000)||row.price==null)})} onClick={()=>{addMany(product.variants.filter(row=>matrix[row.id]>0).map(row=>({row,quantity:matrix[row.id]})));setMatrix({})}}>Add selected variants to bag</button></details>}
       {variant.description && <details className="hoor-product-description" open><summary>Product details</summary><p>{variant.description}</p></details>}
     </div>
     {zoom && <Dialog title="product-image-title" close={() => setZoom(false)}>
@@ -315,6 +317,11 @@ export default function Storefront({ view }) {
     setBasketOpen(true);
   }
 
+  function addMany(entries) {
+    setBasket(current=>{const next={...current};for(const {row,quantity} of entries){const available=Math.min(settings?.stock?.[row.id]||0,10000);if(!Number.isInteger(quantity)||quantity<row.minimum||quantity>available||row.price==null)continue;next[row.id]={mode:'wholesale',quantity:Math.min(available,(next[row.id]?.mode==='wholesale'?next[row.id].quantity:0)+quantity)};}return next;});
+    setReceipt(null);setBasketOpen(true);
+  }
+
   async function refreshStock() {
     if (!db) return;
     const result = await db.rpc('ce_shop_public');
@@ -419,7 +426,7 @@ export default function Storefront({ view }) {
       <Link className="hoor-text-link" href={selected ? '/shop?category=' + encodeURIComponent(selected.category) : '/shop'}>Back to catalogue</Link>
       {catalogueStatus && <p role="status">{catalogueStatus}</p>}
       {ready && !selected && <p role="status">This design is unavailable.</p>}
-      {selected && <ProductDetails key={selected.id} product={selected} retailFirst={retail} setRetail={setRetail} settings={settings} add={add}
+      {selected && <ProductDetails key={selected.id} product={selected} retailFirst={retail} setRetail={setRetail} settings={settings} add={add} addMany={addMany}
         saved={isSaved(selected)} toggleSaved={() => toggleSaved(selected)}/>}
       {!!related.length && <div className="hoor-related">
         <div className="hoor-collection-head"><h2>More in {selected.category}</h2></div>
