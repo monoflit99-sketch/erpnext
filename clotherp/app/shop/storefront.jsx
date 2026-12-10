@@ -67,7 +67,7 @@ function ProductDetails({ product, retailFirst, setRetail, add, addMany, setting
   const [photo, setPhoto] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [quantity, setQuantity] = useState(null);
-  const variant = product.variants.find(row => row.id === variantId);
+  const variant = product.variants.find(row => row.id === variantId) || product.variants[0];
   const mode = retailFirst ? 'retail' : 'wholesale';
   const min = retailFirst ? 1 : variant.minimum;
   const available = Math.min(settings?.stock?.[variant.id] || 0, 10000);
@@ -95,7 +95,7 @@ function ProductDetails({ product, retailFirst, setRetail, add, addMany, setting
       <PriceSwitch retail={retailFirst} setRetail={value => { setRetail(value); setQuantity(null); }}/>
       {product.variants.length > 1 ? <>
         <label htmlFor="hoor-variant">Size and colour</label>
-        <select id="hoor-variant" value={variantId} onChange={event => { setVariantId(event.target.value); setPhoto(0); setQuantity(null); }}>
+        <select id="hoor-variant" value={variant.id} onChange={event => { setVariantId(event.target.value); setPhoto(0); setQuantity(null); }}>
           {product.variants.map((row,index) => <option key={row.id} value={row.id}>
             {[row.colour, row.size].filter(Boolean).join(' / ') || 'Standard'}{product.variants.some(other => other.id !== row.id && other.colour === row.colour && other.size === row.size) ? ' (' + (index + 1) + ')' : ''}
           </option>)}
@@ -260,7 +260,7 @@ export default function Storefront({ view }) {
   const availableDepartments = [...new Set(products.map(product => product.department).filter(Boolean))].sort();
   const categoryCards = [...new Set(products.map(product => product.category))].sort().map(name => {
     const styles = products.filter(product => product.category === name);
-    return { name, count: styles.length, image: covers[name] || styles.flatMap(style => style.variants.flatMap(photos))[0] };
+    return { name, count: styles.length, image: styles.flatMap(style => style.variants.flatMap(photos))[0] };
   });
   const selected = products.find(product => product.variants.some(row => row.id === productId));
   const term = search.trim().toLowerCase();
@@ -286,7 +286,7 @@ export default function Storefront({ view }) {
   });
   const total = lines.reduce((sum, row) => sum + Number(row.unit) * row.quantity, 0);
   const unavailableIds = rows === null ? [] : Object.keys(basket).filter(id => !rows.some(row => row.id === id));
-  const validBasket = lines.length > 0 && unavailableIds.length === 0 && lines.every(row => Number.isInteger(row.quantity) && ['retail','wholesale'].includes(row.mode) && row.quantity >= row.min && row.quantity <= row.max && row.unit != null && Number.isFinite(Number(row.unit)));
+  const validBasket = !catalogueError && lines.length > 0 && unavailableIds.length === 0 && lines.every(row => Number.isInteger(row.quantity) && ['retail','wholesale'].includes(row.mode) && row.quantity >= row.min && row.quantity <= row.max && row.unit != null && Number.isFinite(Number(row.unit)));
 
   function filterBy(changes) {
     const next = { department, category, search, ...changes };
@@ -328,20 +328,19 @@ export default function Storefront({ view }) {
   async function refreshStock() {
     if (!db) return;
     const result = await db.rpc('ce_shop_public');
-    if (result.error) return;
+    if (result.error) { setCatalogueError(true); return; }
     setSettings(result.data);
-    if (!result.data?.company_id) setRows([]);
+    if (!result.data?.company_id) { setRows([]); setCatalogueError(false); }
     if (result.data?.company_id) {
       try { setRows(await publishedCatalogue(result.data.company_id)); setCatalogueError(false); }
-      catch { setCatalogueError(true); }
+      catch { setRows([]); setCatalogueError(true); }
     }
   }
 
   const path = { home: '/', shop: '/shop', collections: '/collections', guide: '/wholesale' }[view];
   const title = savedOnly ? 'Your wishlist' : category || 'Shop all designs';
   const ready = rows !== null && settings;
-  const catalogueStatus = rows === null ? 'Loading catalogue…' : !settings &&
-    (catalogueError ? 'The catalogue is temporarily unavailable.' : 'The catalogue is currently closed.');
+  const catalogueStatus = rows === null ? 'Loading catalogue…' : catalogueError ? 'The catalogue is temporarily unavailable. Please refresh before ordering.' : !settings && 'The catalogue is currently closed.';
   const related = selected ? products.filter(product => product.id !== selected.id && product.category === selected.category).slice(0, 4) : [];
   const checkoutAvailable = Boolean(settings?.cod_enabled || settings?.whatsapp);
   const featured = Object.keys(covers).map(name => {
