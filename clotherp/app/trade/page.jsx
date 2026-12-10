@@ -263,7 +263,7 @@ function OrderList({ orders, submit, busy, company, offset, setOffset, filter, s
       <p>{order.address}, {order.area}, {order.district} · {regions[order.zone]}</p>
       {order.notes && <p>{order.notes}</p>}
       <ul>{order.ce_shop_order_lines.map(line => <li key={line.catalogue_id}>{formatTitle(line)} · {line.qty} × {money(line.price)} · {line.price_type}</li>)}</ul>
-      <p>Delivery {money(order.delivery_fee)}{order.invoice_id && ' · Inventory sale and COD payment recorded'}</p>
+      <p>Delivery {money(order.delivery_fee)}{order.invoice_id && ' · Sales invoice issued'}</p>
       {transitions[order.status]?.length > 0 && <form className="staff-transition" onSubmit={event => submit(event, form =>
         db.rpc('ce_shop_order_status', { c: company, order_key: order.id, next_status: form.get('status') })
       )}>
@@ -326,7 +326,8 @@ export default function Trade() {
     const query = new URLSearchParams(window.location.search);
     setView(query.get('view') || 'Overview');
     setTab(query.get('section') || '');
-    setSetupPassword(query.has('setup-password') || new URLSearchParams(window.location.hash.slice(1)).get('type') === 'invite');
+    const authType = new URLSearchParams(window.location.hash.slice(1)).get('type');
+    setSetupPassword(query.has('setup-password') || authType === 'invite' || authType === 'recovery');
     const { data } = db.auth.onAuthStateChange((event, next) => {
       if (event === 'PASSWORD_RECOVERY') setSetupPassword(true);
       if (event === 'SIGNED_OUT') {
@@ -339,6 +340,7 @@ export default function Trade() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+  const [requestReset, setRequestReset] = useState(false);
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
@@ -430,6 +432,25 @@ export default function Trade() {
       return result;
     });
   }
+  async function sendResetLink(event) {
+    event.preventDefault();
+    if (busy) return;
+    const email = new FormData(event.currentTarget).get('email');
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL('/trade?setup-password=1', window.location.origin).href,
+      });
+      if (error) throw error;
+      setMessage('If this email has a staff account, a password reset link will arrive shortly.');
+    } catch {
+      setMessage('Unable to request a reset link right now. Please try again later.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const passwordForm = <form onSubmit={updatePassword}>
     <label>New password<input name="password" type="password" autoComplete="new-password" minLength={12} required/></label>
     <button className="staff-action" disabled={busy}>Save password</button>
@@ -478,13 +499,22 @@ export default function Trade() {
       {message && <Result>{message}</Result>}
       {!db ? <Result>Store service is unavailable.</Result> : session === undefined ? <Result>Loading…</Result> :
         setupPassword && session ? <section className="staff-login"><h2>Set your staff password</h2>{passwordForm}</section> :
-        !session ? <section className="staff-login"><h2>Sign in</h2><form onSubmit={event => submit(event, form =>
+        !session && requestReset ? <section className="staff-login">
+          <h2>Reset your staff password</h2>
+          <form onSubmit={sendResetLink}>
+            <label>Email<input name="email" type="email" autoComplete="email" required/></label>
+            <button className="staff-action" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
+          </form>
+          <button className="staff-secondary" disabled={busy} onClick={() => { setRequestReset(false); setMessage(''); }}>Back to sign in</button>
+        </section> : !session ? <section className="staff-login"><h2>Sign in</h2><form onSubmit={event => submit(event, form =>
           db.auth.signInWithPassword({ email: form.get('email'), password: form.get('password') })
         )}>
           <label>Email<input name="email" type="email" autoComplete="username" required/></label>
           <label>Password<input name="password" type="password" autoComplete="current-password" required/></label>
           <button className="staff-action" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        </form></section> : workspace === undefined ? <Result>Opening dashboard…</Result> :
+        </form>
+        <button className="staff-secondary" disabled={busy} onClick={() => { setRequestReset(true); setMessage(''); }}>Forgot password?</button>
+        </section> : workspace === undefined ? <Result>Opening dashboard…</Result> :
         !workspace ? <Result>This account has no Hoor Fashion staff access.</Result> : <>
         {sections[activeView].length > 1 && <nav className="staff-tabs" aria-label={activeView + ' tools'}>
           {sections[activeView].map(entry => <button key={entry} className="staff-secondary" aria-pressed={entry === activeTab}
