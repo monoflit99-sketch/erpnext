@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 import { money, photos, priceRange, productGroups } from './catalogue';
+import Account from './account';
 import Checkout, { taka } from '../store/checkout';
 import './shop.css';
 
@@ -25,7 +26,7 @@ const covers = {
 
 async function publishedCatalogue(companyId) {
   const all = [];
-  let fields = baseFields + ',department,retail_price,description,image_urls,provisional_price';
+  let fields = baseFields + ',department,retail_price,description,image_urls,provisional_price,created_at';
   for (let start = 0; ; start += 500) {
     const fetchPage = () => {
       const query = db.from('ce_shop_catalogue').select(fields).eq('published', true);
@@ -34,7 +35,9 @@ async function publishedCatalogue(companyId) {
     };
     let result = await fetchPage();
     if (start === 0 && result.error?.code === '42703') {
-      fields = baseFields;
+      fields = fields.replace(',created_at', '');
+      result = await fetchPage();
+      if (result.error?.code === '42703') fields = baseFields;
       result = await fetchPage();
     }
     if (result.error) throw result.error;
@@ -61,10 +64,37 @@ function Picture({ src, alt, priority = false }) {
   return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onError={() => setFailedSrc(src)}/>;
 }
 
-function ProductDetails({ product, retailFirst, setRetail, add, addMany, settings, saved, toggleSaved }) {
+function BulkOrder({ variants, stock, addMany }) {
+  const [quantities, setQuantities] = useState({});
+  const rows = variants.map(row => ({
+    row,
+    quantity: quantities[row.id] || 0,
+    available: Math.min(stock?.[row.id] || 0, 10000),
+  }));
+  const selected = rows.filter(entry => entry.quantity !== 0);
+  const valid = selected.length > 0 && selected.every(({ row, quantity, available }) =>
+    Number.isInteger(quantity) && quantity >= row.minimum && quantity <= available && row.price != null);
+  const total = selected.reduce((sum, { row, quantity }) => sum + quantity * Number(row.price), 0);
+
+  return <details className="hoor-product-description hoor-bulk">
+    <summary>Bulk order multiple variants</summary>
+    <div className="hoor-bulk-rows">{rows.map(({ row, quantity, available }) => <label key={row.id}>
+      <span><strong>{[row.colour, row.size].filter(Boolean).join(' / ') || 'Standard'}</strong>
+        <small>{money(row.price)} / pc · Min. {row.minimum} · {available} available</small></span>
+      <input type="number" min="0" max={available} step="1" disabled={available < row.minimum || row.price == null}
+        value={quantity} onChange={event => setQuantities(current => ({ ...current, [row.id]: Number(event.target.value) }))}/>
+    </label>)}</div>
+    <p aria-live="polite">Subtotal <strong>{money(total)}</strong></p>
+    {selected.length > 0 && !valid && <p>Check the minimum and availability for each selected variant.</p>}
+    <button className="hoor-primary" disabled={!valid} onClick={() => { addMany(selected); setQuantities({}); }}>Add selected variants to bag</button>
+  </details>;
+}
+
+function ProductDetails({ titleId = 'product-title', product, retailFirst, setRetail, add, addMany, settings, saved, toggleSaved }) {
+  const Heading = titleId === 'product-title' ? 'h1' : 'h2';
   const [variantId, setVariantId] = useState(product.variants[0].id);
-  const [matrix, setMatrix] = useState({});
   const [photo, setPhoto] = useState(0);
+  const swipeStart = useRef(null);
   const [zoom, setZoom] = useState(false);
   const [quantity, setQuantity] = useState(null);
   const variant = product.variants.find(row => row.id === variantId) || product.variants[0];
@@ -77,7 +107,12 @@ function ProductDetails({ product, retailFirst, setRetail, add, addMany, setting
   const count = quantity ?? min;
   const canAdd = orderable && unit != null && count >= min && count <= available && Number.isInteger(count);
   return <div className="hoor-details">
-    <div className="hoor-gallery">
+    <div className="hoor-gallery" onTouchStart={event => { swipeStart.current = event.touches[0].clientX; }} onTouchEnd={event => {
+      if (swipeStart.current === null || gallery.length < 2) return;
+      const delta = event.changedTouches[0].clientX - swipeStart.current;
+      swipeStart.current = null;
+      if (Math.abs(delta) > 45) setPhoto(current => Math.max(0, Math.min(gallery.length - 1, current + (delta < 0 ? 1 : -1))));
+    }}>
       <button type="button" className="hoor-detail-photo" aria-label="Enlarge product photo" disabled={!gallery.length} onClick={() => setZoom(true)}>
         <Picture key={gallery[photo]} src={gallery[photo]} alt={variant.name} priority/>
         {!!gallery.length && <span><Icon name="search"/></span>}
@@ -89,7 +124,7 @@ function ProductDetails({ product, retailFirst, setRetail, add, addMany, setting
     </div>
     <div className="hoor-buy-box">
       <p className="hoor-eyebrow">{product.category}</p>
-      <h1 id="product-title">{product.name}</h1>
+      <Heading id={titleId}>{product.name}</Heading>
       <div className="hoor-product-price"><strong>{money(unit)}</strong><span>{retailFirst ? 'Individual' : 'Wholesale'} / pc</span></div>
       {variant.provisional_price && <p className="hoor-price-note">Provisional pricing</p>}
       <PriceSwitch retail={retailFirst} setRetail={value => { setRetail(value); setQuantity(null); }}/>
@@ -115,7 +150,11 @@ function ProductDetails({ product, retailFirst, setRetail, add, addMany, setting
         <button className="hoor-secondary hoor-detail-save" type="button" aria-pressed={saved}
           aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'} onClick={toggleSaved}><Icon name="heart"/></button>
       </div>
-      {!retailFirst && orderable && product.variants.length > 1 && <details className="hoor-product-description"><summary>Bulk order multiple variants</summary><p>Enter quantities for each size and colour. Leave unwanted variants at zero.</p><div style={{display:'grid',gap:12}}>{product.variants.map(row=>{const stock=Math.min(settings?.stock?.[row.id]||0,10000);const qty=matrix[row.id]||0;return <label key={row.id} style={{display:'grid',gap:4}}>{[row.colour,row.size].filter(Boolean).join(' / ')||row.name} · {money(row.price)} / pc · Min. {row.minimum} · Available {stock}<input type="number" min="0" max={stock} step="1" disabled={stock<row.minimum||row.price==null} value={qty} onChange={e=>setMatrix(old=>({...old,[row.id]:Number(e.target.value)}))}/></label>})}</div><p aria-live="polite">Estimated subtotal: {money(product.variants.reduce((sum,row)=>sum+(matrix[row.id]||0)*Number(row.price),0))}</p><button className="hoor-primary" disabled={!product.variants.some(row=>matrix[row.id]>0)||product.variants.some(row=>{const q=matrix[row.id]||0;return q!==0&&(!Number.isInteger(q)||q<row.minimum||q>Math.min(settings?.stock?.[row.id]||0,10000)||row.price==null)})} onClick={()=>{addMany(product.variants.filter(row=>matrix[row.id]>0).map(row=>({row,quantity:matrix[row.id]})));setMatrix({})}}>Add selected variants to bag</button></details>}
+      {!retailFirst && orderable && product.variants.length > 1 &&
+        <BulkOrder variants={product.variants} stock={settings.stock} addMany={addMany}/>}
+      {settings && <details className="hoor-product-description"><summary>Delivery and ordering</summary>
+        <p>Inside Dhaka city {money(settings.dhaka_fee)} · Outside Dhaka city {money(settings.outside_fee)}.</p>
+      </details>}
       {variant.description && <details className="hoor-product-description" open><summary>Product details</summary><p>{variant.description}</p></details>}
     </div>
     {zoom && <Dialog title="product-image-title" close={() => setZoom(false)}>
@@ -154,25 +193,30 @@ function CollectionCards({ cards }) {
   </div>;
 }
 
-function ProductGrid({ products, retail, isSaved, toggleSaved }) {
+function ProductGrid({ products, retail, isSaved, toggleSaved, stock, quickView }) {
   return <div className="hoor-grid">{products.map((product, index) => {
-    const src = product.variants.flatMap(photos)[0];
+    const [src, alternate] = [...new Set(product.variants.flatMap(photos))];
     const href = '/product?id=' + encodeURIComponent(product.id);
     const minimum = Math.min(...product.variants.map(row => row.minimum));
     return <article key={product.key} style={{ '--entry-order': index % 8 }}>
       <div className="hoor-card-media">
         <a className="hoor-card-image" href={href} aria-label={'View ' + product.name}>
           <Picture key={src} src={src} alt={product.name}/>
+          {alternate && <img className="hoor-alternate" src={alternate} alt="" loading="lazy"/>}
         </a>
         {!retail && <span className="hoor-moq">Min. {minimum} pcs</span>}
         <button className="hoor-save" aria-label={isSaved(product) ? 'Remove ' + product.name + ' from wishlist' : 'Save ' + product.name}
           aria-pressed={isSaved(product)} onClick={() => toggleSaved(product)}><Icon name="heart"/></button>
       </div>
       <div className="hoor-card-copy">
+        {quickView && <button className="hoor-quick" onClick={() => quickView(product)}>Quick view</button>}
         <p className="hoor-eyebrow">{product.category}</p>
         <h3><a href={href}>{product.name}</a></h3>
         <p className="hoor-card-price"><strong>{priceRange(product.variants, retail ? 'retail_price' : 'price')}</strong>
           <span>{retail ? 'Individual' : 'Wholesale'} / pc</span></p>
+        {[...new Set(product.variants.map(row => row.colour).filter(Boolean))].length > 0 &&
+          <p className="hoor-card-variants">{[...new Set(product.variants.map(row => row.colour).filter(Boolean))].join(' / ')}</p>}
+        {stock && !product.variants.some(row => Number(stock[row.id]) > 0) && <p className="hoor-card-variants">Out of stock</p>}
         {product.variants.some(row => row.provisional_price) && <p className="hoor-price-note">Provisional pricing</p>}
       </div>
     </article>;
@@ -187,6 +231,13 @@ export default function Storefront({ view }) {
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('featured');
+  const [filters, setFilters] = useState({});
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [lookup, setLookup] = useState('');
+  const [recentSearches, setRecentSearches] = useState([]);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+  const [quick, setQuick] = useState(null);
   const [retail, setRetail] = useState(false);
   const [saved, setSaved] = useState([]);
   const savedOnly = view === 'saved';
@@ -202,11 +253,15 @@ export default function Storefront({ view }) {
   useEffect(() => {
     const inviteHash = window.location.hash;
     const inviteType = new URLSearchParams(inviteHash.slice(1)).get('type');
-    if (inviteType === 'invite' || inviteType === 'recovery') {
+    if (view !== 'account' && (inviteType === 'invite' || inviteType === 'recovery')) {
       window.location.replace('/trade?setup-password=1' + inviteHash);
       return;
     }
     try {
+      const searches = JSON.parse(localStorage.getItem('hoor-recent-searches') || '[]');
+      const viewed = JSON.parse(localStorage.getItem('hoor-recent-products') || '[]');
+      if (Array.isArray(searches)) setRecentSearches(searches.filter(value => typeof value === 'string'));
+      if (Array.isArray(viewed)) setRecentlyViewed(viewed.filter(value => typeof value === 'string'));
       setRetail(localStorage.getItem('hoor-price-display') === 'retail');
       const storedBasket = JSON.parse(localStorage.getItem('hoor-order-basket') || '{}');
       const storedSaved = JSON.parse(localStorage.getItem('hoor-wishlist') || '[]');
@@ -246,6 +301,7 @@ export default function Storefront({ view }) {
       setDepartment(query.get('department') || 'All');
       setSearch(query.get('q') || '');
       setProductId(query.get('id') || '');
+      setSort(['new', 'low', 'high'].includes(query.get('sort')) ? query.get('sort') : 'featured');
       setLimit(16);
     }
     applyLocation();
@@ -262,16 +318,40 @@ export default function Storefront({ view }) {
     const styles = products.filter(product => product.category === name);
     return { name, count: styles.length, image: styles.flatMap(style => style.variants.flatMap(photos))[0] };
   });
+  useEffect(() => {
+    if (view !== 'product' || !productId) return;
+    setRecentlyViewed(current => {
+      const next = [productId, ...current.filter(id => id !== productId)].slice(0, 12);
+      try { localStorage.setItem('hoor-recent-products', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [view, productId]);
+
   const selected = products.find(product => product.variants.some(row => row.id === productId));
+  const searchText = row => [row.name, row.category, row.department, row.colour, row.size, row.description].join(' ').toLowerCase();
   const term = search.trim().toLowerCase();
+  const suggestions = lookup.trim() ? products.filter(product => product.variants.some(row => searchText(row).includes(lookup.trim().toLowerCase()))).slice(0, 5) : [];
+  const sizes = [...new Set(departmentProducts.flatMap(product => product.variants.map(row => row.size)).filter(Boolean))].sort();
+  const colours = [...new Set(departmentProducts.flatMap(product => product.variants.map(row => row.colour)).filter(Boolean))].sort();
+  const activeFilters = Object.values(filters).filter(Boolean).length;
+  const recentProducts = recentlyViewed.map(id => products.find(product => product.variants.some(row => row.id === id)))
+    .filter(product => product && product.id !== selected?.id).filter((product, index, list) => list.indexOf(product) === index).slice(0, 4);
   const shown = departmentProducts.filter(product =>
     (!category || product.category === category) &&
     (!savedOnly || isSaved(product)) &&
-    product.variants.some(row => [row.name, row.category, row.department, row.colour, row.size, row.description]
-      .join(' ').toLowerCase().includes(term))
+    product.variants.some(row => {
+      const unit = retail ? row.retail_price : row.price;
+      return searchText(row).includes(term) &&
+        (!filters.size || row.size === filters.size) &&
+        (!filters.colour || row.colour === filters.colour) &&
+        (!filters.stock || Number(settings?.stock?.[row.id]) >= (retail ? 1 : row.minimum)) &&
+        (!filters.min || (unit != null && Number(unit) >= Number(filters.min))) &&
+        (!filters.max || (unit != null && Number(unit) <= Number(filters.max)));
+    })
   );
   const sortPrice = product => Math.min(...product.variants.map(row => Number((retail ? row.retail_price : row.price) ?? Infinity)));
-  if (sort !== 'featured') shown.sort((a, b) => {
+  if (sort === 'new') shown.sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  if (sort === 'low' || sort === 'high') shown.sort((a, b) => {
     const first = sortPrice(a), second = sortPrice(b);
     if (first === second) return 0;
     if (!Number.isFinite(first)) return 1;
@@ -288,15 +368,25 @@ export default function Storefront({ view }) {
   const unavailableIds = rows === null ? [] : Object.keys(basket).filter(id => !rows.some(row => row.id === id));
   const validBasket = !catalogueError && lines.length > 0 && unavailableIds.length === 0 && lines.every(row => Number.isInteger(row.quantity) && ['retail','wholesale'].includes(row.mode) && row.quantity >= row.min && row.quantity <= row.max && row.unit != null && Number.isFinite(Number(row.unit)));
 
+  function rememberSearch(value) {
+    const term = value.trim();
+    if (!term) return;
+    const next = [term, ...recentSearches.filter(item => item !== term)].slice(0, 5);
+    setRecentSearches(next);
+    try { localStorage.setItem('hoor-recent-searches', JSON.stringify(next)); } catch {}
+  }
+
   function filterBy(changes) {
-    const next = { department, category, search, ...changes };
+    const next = { department, category, search, sort, ...changes };
     setDepartment(next.department);
     setCategory(next.category);
     setSearch(next.search);
+    setSort(next.sort);
     setLimit(16);
     const query = new URLSearchParams();
     if (next.department !== 'All') query.set('department', next.department);
     if (next.category) query.set('category', next.category);
+    if (next.sort !== 'featured') query.set('sort', next.sort);
     if (next.search) query.set('q', next.search);
     window.history.replaceState(null, '', window.location.pathname + (query.size ? '?' + query : '') + window.location.hash);
   }
@@ -337,6 +427,32 @@ export default function Storefront({ view }) {
     }
   }
 
+  function reorder(orderLines) {
+    if (!rows || !settings) return 'The catalogue is loading. Try again shortly.';
+    const available = orderLines.filter(line => {
+      const row = rows.find(item => item.id === line.catalogue_id);
+      if (!row) return false;
+      const retail = line.price_type === 'retail';
+      return (retail ? row.retail_price != null : row.price != null) &&
+        line.qty >= (retail ? 1 : row.minimum) && line.qty <= Math.min(settings.stock?.[row.id] || 0, 10000);
+    });
+    if (!available.length) return 'These quantities are currently unavailable. Browse the catalogue for current stock.';
+    setBasket(current => {
+      const next = { ...current };
+      for (const line of available) {
+        const existing = next[line.catalogue_id];
+        const quantity = line.qty + (existing?.mode === line.price_type ? existing.quantity : 0);
+        next[line.catalogue_id] = {
+          mode: line.price_type,
+          quantity: Math.min(settings.stock[line.catalogue_id], 10000, quantity),
+        };
+      }
+      return next;
+    });
+    setBasketOpen(true);
+    return available.length < orderLines.length ? 'Some variants are unavailable. Review the items added to your bag.' : 'Review current prices and delivery in your bag.';
+  }
+
   const path = { home: '/', shop: '/shop', collections: '/collections', guide: '/wholesale' }[view];
   const title = savedOnly ? 'Your wishlist' : category || 'Shop all designs';
   const ready = rows !== null && settings;
@@ -347,6 +463,10 @@ export default function Storefront({ view }) {
     const group = products.filter(product => product.category === name);
     return group.find(product => product.variants.flatMap(photos).includes(covers[name])) || group[0];
   }).filter(Boolean).slice(0, 4);
+
+  const newArrivals = products.filter(product => product.created_at)
+    .sort((a,b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 4);
+  const gridProps = { retail, isSaved, toggleSaved, stock: settings?.stock, quickView: setQuick };
 
   return <main className="hoor">
     <a className="hoor-skip" href="#store-content">Skip to content</a>
@@ -359,8 +479,9 @@ export default function Storefront({ view }) {
       </div>
       <Link className="hoor-logo" href="/"><span>{brand}</span><small>WHOLESALE</small></Link>
       <div className="hoor-tools">
-        <Link href="/shop#hoor-search" aria-label="Search catalogue" onClick={event => { if (view === 'shop') { event.preventDefault(); document.getElementById('hoor-search')?.focus(); } }}><Icon name="search"/></Link>
+        <button aria-label="Search catalogue" onClick={() => { setLookup(search); setSearchOpen(true); }}><Icon name="search"/></button>
         <Link href="/wishlist" aria-label="Wishlist" aria-current={savedOnly ? 'page' : undefined}><Icon name="heart"/></Link>
+        <Link href="/account" aria-label="Customer account" aria-current={view === 'account' ? 'page' : undefined}><Icon name="account"/></Link>
         <button aria-label={`Shopping bag, ${lines.length} variants`} onClick={() => setBasketOpen(true)}><Icon name="bag"/><span>{lines.length}</span></button>
       </div>
     </header>
@@ -369,9 +490,9 @@ export default function Storefront({ view }) {
     {view === 'home' && <>
       <section className="hoor-hero">
         <div className="hoor-hero-copy">
-          <h1>{settings?.headline && settings.headline !== 'Stock your next collection.' ? settings.headline : <>The art of<br/><em>getting dressed.</em></>}</h1>
+          <h1>{settings?.headline && settings.headline !== 'Stock your next collection.' ? settings.headline : <>The collection<br/><em>edit</em></>}</h1>
           <p>{settings?.intro || 'Shop lawn, chiffon and embroidered designs by the piece or wholesale.'}</p>
-          <div className="hoor-hero-actions"><Link className="hoor-primary" href="/shop">Shop the collection <Icon name="arrow"/></Link></div>
+          <div className="hoor-hero-actions"><Link className="hoor-primary" href="/shop">Explore the catalogue <Icon name="arrow"/></Link><Link href="/wholesale">Buying for a boutique?</Link></div>
         </div>
         <div className={'hoor-hero-art' + (settings?.hero_url ? ' custom-art' : '')}>
           {settings?.hero_url ? <img src={settings.hero_url} alt="Hoor Fashion lookbook" fetchPriority="high"/> : <picture>
@@ -387,8 +508,13 @@ export default function Storefront({ view }) {
       </section>
       {featured.length > 0 && <section className="hoor-collection hoor-featured">
         <div className="hoor-collection-head"><h2>Featured designs</h2><Link className="hoor-text-link" href="/shop">Shop all <Icon name="arrow"/></Link></div>
-        <ProductGrid products={featured} retail={retail} isSaved={isSaved} toggleSaved={toggleSaved}/>
+        <ProductGrid products={featured} {...gridProps}/>
       </section>}
+      <section className="hoor-editorial">
+        <Picture src="/hoor/catalogue/ruhay-sukhan-03-front.webp" alt="Embroidered ensemble from the Ruhay Sukhan collection"/>
+        <div><h2>Wholesale for boutiques</h2><p>Find designs for your shop, compare prices by the piece and build an order across sizes and colours.</p><Link className="hoor-secondary" href="/wholesale">Explore wholesale</Link></div>
+      </section>
+      {!!newArrivals.length && <section className="hoor-collection"><div className="hoor-collection-head"><h2>New arrivals</h2><Link className="hoor-text-link" href="/shop?sort=new">Shop new arrivals <Icon name="arrow"/></Link></div><ProductGrid products={newArrivals} {...gridProps}/></section>}
     </>}
 
     {view === 'collections' && <section className="hoor-collection hoor-inner" id="collection">
@@ -405,7 +531,7 @@ export default function Storefront({ view }) {
       <div className="hoor-filters">
         <div className="hoor-inputs">
           {!savedOnly && <>
-            <input id="hoor-search" type="search" placeholder="Search designs or codes" aria-label="Search designs" value={search} onChange={event => filterBy({ search: event.target.value })}/>
+            <input id="hoor-search" type="search" placeholder="Search designs" aria-label="Search designs" value={search} onChange={event => filterBy({ search: event.target.value })}/>
             <select aria-label="Category" value={category} onChange={event => filterBy({ category: event.target.value })}>
               <option value="">All categories</option>{[...new Set([...categories, ...(category ? [category] : [])])].map(value => <option key={value}>{value}</option>)}
             </select>
@@ -413,14 +539,15 @@ export default function Storefront({ view }) {
               <option value="All">All departments</option>{availableDepartments.map(value => <option key={value}>{value}</option>)}
             </select>}
           </>}
-          <select aria-label="Sort styles" value={sort} onChange={event => { setSort(event.target.value); setLimit(16); }}>
-            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          {!savedOnly && <button className="hoor-secondary" onClick={() => setFilterOpen(true)}>Filters{activeFilters ? ' (' + activeFilters + ')' : ''}</button>}
+          <select aria-label="Sort styles" value={sort} onChange={event => filterBy({ sort: event.target.value })}>
+            <option value="featured">Featured</option>{products.some(product => product.created_at) && <option value="new">New arrivals</option>}<option value="low">Price: low to high</option><option value="high">Price: high to low</option>
           </select>
         </div>
         <PriceSwitch retail={retail} setRetail={setRetail}/>
       </div>
-      {ready && shown.length === 0 && <p className="hoor-note" role="status">{savedOnly ? 'Save a design using the heart icon to find it here.' : 'No designs match these filters.'} {savedOnly ? <Link href="/shop">Browse designs</Link> : <button className="hoor-remove" onClick={() => filterBy({ search: '', category: '', department: 'All' })}>Clear filters</button>}</p>}
-      <ProductGrid products={shown.slice(0, limit)} retail={retail} isSaved={isSaved} toggleSaved={toggleSaved}/>
+      {ready && shown.length === 0 && <p className="hoor-note" role="status">{savedOnly ? 'Save a design using the heart icon to find it here.' : 'No designs match these filters.'} {savedOnly ? <Link href="/shop">Browse designs</Link> : <button className="hoor-remove" onClick={() => { setFilters({}); filterBy({ search: '', category: '', department: 'All' }); }}>Clear filters</button>}</p>}
+      <ProductGrid products={shown.slice(0, limit)} {...gridProps}/>
       {limit < shown.length && <div className="hoor-more"><button className="hoor-secondary" onClick={() => setLimit(current => current + 16)}>Show more designs</button></div>}
     </section>}
 
@@ -432,8 +559,9 @@ export default function Storefront({ view }) {
         saved={isSaved(selected)} toggleSaved={() => toggleSaved(selected)}/>}
       {!!related.length && <div className="hoor-related">
         <div className="hoor-collection-head"><h2>More in {selected.category}</h2></div>
-        <ProductGrid products={related} retail={retail} isSaved={isSaved} toggleSaved={toggleSaved}/>
+        <ProductGrid products={related} {...gridProps}/>
       </div>}
+      {!!recentProducts.length && <div className="hoor-related"><div className="hoor-collection-head"><h2>Recently viewed</h2></div><ProductGrid products={recentProducts} {...gridProps}/></div>}
     </section>}
 
     {view === 'guide' && <section className="hoor-collection hoor-inner">
@@ -443,7 +571,14 @@ export default function Storefront({ view }) {
           <li><strong>Build your order</strong><p>Use wholesale pricing and meet the minimum quantity shown for each variant.</p></li>
           <li><strong>Check delivery and payment</strong><p>When ordering is open, the available checkout options and delivery fees appear in your bag.</p></li></ol>
       </div>
-      <Link className="hoor-primary" href="/shop">Shop wholesale <Icon name="arrow"/></Link>
+      <div className="hoor-account-actions"><Link className="hoor-primary" href="/shop">Shop wholesale <Icon name="arrow"/></Link><Link className="hoor-secondary" href="/account">Wholesale account</Link>
+        {settings?.whatsapp && <a className="hoor-secondary" href={'https://wa.me/' + settings.whatsapp + '?text=' + encodeURIComponent('Hello, I would like a wholesale quotation. Could you help me with available designs and quantities?')}>Request a quotation on WhatsApp</a>}
+      </div>
+    </section>}
+
+    {view === 'account' && <section className="hoor-collection hoor-inner">
+      <header className="hoor-page-heading"><Link href="/shop">Shop</Link><h1>Your account</h1></header>
+      <Account db={db} brand={brand} reorder={reorder}/>
     </section>}
 
     {view === 'checkout' && <section className="hoor-collection hoor-inner hoor-checkout-page">
@@ -463,18 +598,47 @@ export default function Storefront({ view }) {
     </div>
     <footer className="hoor-footer"><Link className="hoor-logo" href="/"><span>{brand}</span><small>WHOLESALE</small></Link>
       {settings?.announcement && <p>{settings.announcement}</p>}
-      <nav aria-label="Footer navigation"><Link href="/shop">Shop</Link><Link href="/collections">Collections</Link><Link href="/wholesale">Wholesale guide</Link><Link href="/trade">Store admin</Link></nav>
+      <nav aria-label="Footer navigation"><Link href="/shop">Shop</Link><Link href="/collections">Collections</Link><Link href="/wholesale">Wholesale guide</Link><Link href="/account">Account</Link><Link href="/trade">Store admin</Link></nav>
     </footer>
 
     {menuOpen && <Dialog title="shop-menu-title" drawer side close={() => setMenuOpen(false)}>
       <h2 id="shop-menu-title">Shop menu</h2>
       <nav className="hoor-side-links" aria-label="Side menu">
         {navigation.map(([label, href]) => <a key={href} href={href} aria-current={href === path ? 'page' : undefined}>{label}<Icon name="arrow"/></a>)}
+        {!!newArrivals.length && <a href="/shop?sort=new">New arrivals <Icon name="arrow"/></a>}
+        {availableDepartments.filter(value => value !== 'Unisex').map(value => <a key={value} href={'/shop?department=' + encodeURIComponent(value)}>{value}<Icon name="arrow"/></a>)}
         <Link href="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist <Icon name="heart"/></Link>
       </nav>
-      {!!categoryCards.length && <nav className="hoor-side-categories" aria-label="Browse categories">
-        {categoryCards.map(card => <a key={card.name} href={'/shop?category=' + encodeURIComponent(card.name)}>{card.name}</a>)}
+      {!!categoryCards.length && <nav className="hoor-menu-pictures" aria-label="Browse categories">
+        {categoryCards.map(card => <a key={card.name} href={'/shop?category=' + encodeURIComponent(card.name)}><Picture src={card.image} alt=""/><span>{card.name}</span></a>)}
       </nav>}
+    </Dialog>}
+    {searchOpen && <Dialog title="search-title" close={() => setSearchOpen(false)}>
+      <h2 id="search-title">Search the catalogue</h2>
+      <form className="hoor-search-form" action="/shop" onSubmit={() => rememberSearch(lookup)}>
+        <input name="q" type="search" aria-label="Search designs" autoFocus value={lookup} onChange={event => setLookup(event.target.value)} placeholder="Design, collection or colour"/>
+        <button className="hoor-primary">Search</button>
+      </form>
+      {suggestions.map(product => <a className="hoor-suggestion" key={product.id} href={'/product?id=' + encodeURIComponent(product.id)} onClick={() => { rememberSearch(lookup); setSearchOpen(false); }}>
+        <Picture src={product.variants.flatMap(photos)[0]} alt=""/><span><strong>{product.name}</strong><small>{product.category}</small></span><Icon name="arrow"/>
+      </a>)}
+      {lookup.trim() && !suggestions.length && <p>No matching designs. <Link href="/collections" onClick={() => setSearchOpen(false)}>Browse collections</Link></p>}
+      {!lookup.trim() && <nav className="hoor-side-categories" aria-label="Search suggestions">{(recentSearches.length ? recentSearches : categoryCards.map(card => card.name)).map(value => <button className="hoor-secondary" key={value} onClick={() => setLookup(value)}>{value}</button>)}</nav>}
+    </Dialog>}
+    {filterOpen && <Dialog title="filter-title" drawer side close={() => setFilterOpen(false)}>
+      <h2 id="filter-title">Filter designs</h2>
+      <div className="hoor-advanced">
+        {[['size','Size',sizes],['colour','Colour',colours]].filter(([, , values]) => values.length > 0).map(([key,label,values]) => <label key={key}>{label}<select value={filters[key] || ''} onChange={e => { setFilters(current => ({ ...current, [key]: e.target.value })); setLimit(16); }}><option value="">All</option>{[...new Set([...values, filters[key]].filter(Boolean))].map(value => <option key={value}>{value}</option>)}</select></label>)}
+        {[['min','Minimum price (BDT)'],['max','Maximum price (BDT)']].map(([key,label]) => <label key={key}>{label}<input type="number" min="0" value={filters[key] || ''} onChange={e => { setFilters(current => ({ ...current, [key]: e.target.value })); setLimit(16); }}/></label>)}
+        <label className="hoor-stock-filter"><input type="checkbox" checked={Boolean(filters.stock)} onChange={e => { setFilters(current => ({ ...current, stock: e.target.checked })); setLimit(16); }}/> Available to order</label>
+        <button className="hoor-primary" onClick={() => setFilterOpen(false)}>Show {shown.length} designs</button>
+        <button className="hoor-secondary" onClick={() => { setFilters({}); setLimit(16); }}>Clear filters</button>
+      </div>
+    </Dialog>}
+    {quick && <Dialog title="quick-product-title" close={() => setQuick(null)}>
+      <ProductDetails titleId="quick-product-title" product={quick} retailFirst={retail} setRetail={setRetail} settings={settings} add={(...args) => { add(...args); setQuick(null); }} addMany={entries => { addMany(entries); setQuick(null); }}
+        saved={isSaved(quick)} toggleSaved={() => toggleSaved(quick)}/>
+      <a className="hoor-text-link" href={'/product?id=' + encodeURIComponent(quick.id)}>Full product details <Icon name="arrow"/></a>
     </Dialog>}
     {basketOpen && <Dialog title="basket-title" drawer close={() => setBasketOpen(false)}>
       <h2 id="basket-title">Your shopping bag</h2>
@@ -501,6 +665,7 @@ export default function Storefront({ view }) {
       {lines.length > 0 && !validBasket && <p role="status">Stock or prices have changed. Review the items and quantities in your bag.</p>}
       {!!lines.length && <div className="hoor-basket-total">
         <p>Subtotal <strong>{money(total)}</strong></p>
+        {settings && <p className="hoor-card-variants">Delivery from {money(Math.min(Number(settings.dhaka_fee), Number(settings.outside_fee)))}</p>}
         {validBasket && checkoutAvailable && (view === 'checkout'
           ? <button className="hoor-primary" onClick={() => setBasketOpen(false)}>Continue to checkout <Icon name="arrow"/></button>
           : <Link className="hoor-primary" href="/checkout" onClick={() => setBasketOpen(false)}>Continue to checkout <Icon name="arrow"/></Link>)}

@@ -283,3 +283,93 @@ html:has(.hoor dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) { .hoor-nav a::after { transition: none; } }
+
+/* Editorial storefront */
+body:has(.hoor) { background: #f7f5f0; }
+.hoor { --paper: #f7f5f0; --ink: #1d1b17; --muted: #625d53; --border: #ded9cd; --wine: #434633; --plum: #25271f; }
+.hoor :focus-visible { outline-color: #55573e; }
+.hoor-header { background: var(--paper); }
+.hoor-logo span { letter-spacing: -.045em; }
+.hoor .hoor-primary,.hoor .hoor-secondary,.hoor input,.hoor select,.hoor textarea { border-radius: 0; }
+.hoor .hoor-primary:hover,.hoor-hero .hoor-primary:hover { background: #313425; }
+.hoor .hoor-hero { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); background: #eae6da; }
+.hoor-hero-copy { padding-inline: clamp(24px, 6vw, 100px) clamp(18px, 3vw, 55px); }
+.hoor-hero h1 { font-size: clamp(3.3rem, 6.4vw, 7.6rem); }
+.hoor-hero h1 em { color: var(--wine); }
+.hoor-hero-art { min-height: clamp(430px, 52vw, 740px); background: #ddd7c9; }
+.hoor-hero-actions > a:not(.hoor-primary) { font-size: .83rem; text-decoration: underline; text-underline-offset: 5px; }
+.hoor-category-grid { gap: 22px; }
+.hoor-category-grid a { aspect-ratio: auto; background: transparent; color: var(--ink); }
+.hoor-category-grid a::after { content: none; }
+.hoor-category-grid img,.hoor-category-grid .hoor-no-photo { aspect-ratio: 3/4; height: auto; background: #eae6da; }
+.hoor-category-grid span { position: static; display: block; padding-top: 13px; padding-right: 20px; }
+.hoor-category-grid small { color: var(--muted); }
+.hoor-category-grid svg { bottom: 6px; right: 0; }
+.hoor .hoor-grid article { border: 0; background: transparent; }
+.hoor-grid { gap: clamp(20px,4vw,54px) clamp(10px,2vw,25px); }
+.hoor-card-copy { padding: 12px 0 0; }
+.hoor-card-copy h3 { margin-bottom: 6px; }
+.hoor-card-media,.hoor-no-photo { background: #eae6da; }
+.hoor-card-image { position: relative; }
+.hoor-card-image .hoor-alternate { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; }
+@media (hover: hover) { .hoor-card-image:hover .hoor-alternate { opacity: 1; } }
+.hoor .hoor-card-variants { margin: 3px 0; color: var(--muted); font-size: .77rem; }
+.hoor .hoor-quick { margin-bottom: 8px; min-height: 28px; color: var(--wine); text-decoration: underline; text-underline-offset: 4px; font-size: .78rem; }
+.hoor .hoor-save { border-radius: 0; background: var(--paper); }
+.hoor .hoor-editorial { display: grid; grid-template-columns: 1fr 1fr; background: #e9e5d8; align-items: center; }
+.hoor-editorial img { display: block; width: 100%; height: clamp(340px,49vw,640px); object-fit: cover; object-position: center 29%; }
+.hoor-editorial > div { padding: clamp(24px,8vw,120px); }
+.hoor-editorial p { margin-block: 16px 21px; max-width: 34ch; color: var(--muted); }
+.hoor-editorial .hoor-secondary { display: inline-flex; align-items: center; }
+.hoor .hoor-filters { background: transparent; padding: 12px 0; border-inline: 0; }
+.hoor .hoor-switch { border-radius: 0; background: white; }
+.hoor .hoor-switch button { border-radius: 0; }
+.hoor-dialog::backdrop { background: #191913a1; }
+.hoor-search-form { display: flex; gap: 8px; margin-block: 20px; }
+.hoor-search-form input { flex: 1; min-width: 0; }
+.hoor .hoor-suggestion { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 15px; border-top: 1px solid var(--border); padding: 8px 0; }
+.hoor-suggestion img,.hoor-suggestion .hoor-no-photo { width: 44px; height: 54px; object-fit: cover; }
+.hoor-suggestion small { display: block; color: var(--muted); }
+.hoor-advanced { display: grid; gap: 13px; margin-top: 20px; }
+.hoor-advanced label,.hoor-account form label { display: grid; gap: 5px; }
+.hoor-advanced .hoor-stock-filter { display: flex; align-items: center; gap: 8px; }
+.hoor .hoor-detail-photo,.hoor .hoor-checkout-summary { background: #eeeae0; }
+.hoor .hoor-detail-photo > span { border-radius: 0; }
+.hoor-product-description { margin-top: 12px; }
+.hoor-guide { padding-block: 18px; }
+.hoor-note { border-color: var(--border); }
+.hoor .hoor-footer { background: var(--plum); color: #fffdf7; }
+.hoor-footer .hoor-logo small { color: #f2eedc; }
+.hoor-menu-pictures { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 15px; }
+.hoor-menu-pictures img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.hoor-menu-pictures span { display: block; margin-top: 5px; font-size: .82rem; }
+.hoor-account { display: grid; gap: 24px; }
+.hoor-account form { display: grid; gap: 12px; max-width: 480px; }
+.hoor-account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hoor-account-order { border-top: 1px solid var(--border); padding-block: 16px; }
+.hoor-account-order summary { cursor: pointer; font-weight: 650; }
+.hoor-account-order address { font-style: normal; }
+@media (max-width: 620px) {
+  .hoor .hoor-hero { grid-template-columns: 1fr; }
+  .hoor-hero-copy { padding: 28px 6%; }
+  .hoor-hero h1 { font-size: clamp(2.8rem,11vw,4rem); }
+  .hoor-hero-art { min-height: clamp(265px,84vw,510px); }
+  .hoor-category-grid { gap: 16px 10px; }
+  .hoor .hoor-editorial { grid-template-columns: 1fr; }
+  .hoor-editorial img { height: min(105vw,460px); }
+  .hoor-tools { gap: 0; }
+  .hoor-tools > a,.hoor-tools > button { min-width: 31px; }
+  .hoor-header { gap: 5px; padding-inline: 3%; }
+}
+@media (prefers-reduced-motion: reduce) { .hoor-card-image .hoor-alternate { transition: none; } }
+.hoor-account-actions .hoor-secondary { display: inline-flex; align-items: center; }
+.hoor-account-order form { margin-top: 14px; }
+.hoor-delivery > .hoor-secondary { margin-bottom: 16px; }
+@media (max-width: 380px) {
+  .hoor-header .hoor-logo span { font-size: 1.3rem; }
+  .hoor-tools svg { width: 17px; }
+}
+.hoor-bulk-rows { margin-block: 12px; }
+.hoor-bulk-rows label { display: grid; grid-template-columns: minmax(0,1fr) 72px; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); padding-block: 8px; }
+.hoor-bulk-rows input { min-width: 0; width: 100%; }
+.hoor-bulk-rows small { display: block; color: var(--muted); }

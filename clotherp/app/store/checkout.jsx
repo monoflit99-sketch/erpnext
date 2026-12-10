@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { photos } from '../shop/catalogue';
 
 export const regions = { dhaka: 'Inside Dhaka city', outside: 'Outside Dhaka city' };
@@ -21,17 +21,17 @@ export function readCustomer(form) {
   return customer;
 }
 
-export function CustomerFields({ zone, setZone }) {
+export function CustomerFields({ zone, setZone, defaults = {} }) {
   return <div className="checkout-fields">
-    <label>Full name<input name="customer" autoComplete="name" minLength={2} maxLength={100} required/></label>
-    <label>Mobile number<input name="phone" type="tel" autoComplete="tel" maxLength={24} placeholder="01XXXXXXXXX" required/></label>
+    <label>Full name<input name="customer" defaultValue={defaults.customer} autoComplete="name" minLength={2} maxLength={100} required/></label>
+    <label>Mobile number<input name="phone" defaultValue={defaults.phone} type="tel" autoComplete="tel" maxLength={24} placeholder="01XXXXXXXXX" required/></label>
     <label>Delivery zone<select name="zone" value={zone} onChange={event => setZone(event.target.value)}>
       {Object.entries(regions).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
     </select></label>
-    {zone === 'outside' && <label>District<input name="district" autoComplete="address-level1" minLength={2} maxLength={80} required/></label>}
-    <label>Area and thana / upazila<input name="area" autoComplete="address-level2" minLength={2} maxLength={100} required/></label>
-    <label className="checkout-wide">Full delivery address<textarea name="address" autoComplete="street-address" minLength={5} maxLength={500} required placeholder="House or flat, road, neighbourhood, and landmark"/></label>
-    <label className="checkout-wide">Delivery notes (optional)<textarea name="notes" maxLength={500}/></label>
+    {zone === 'outside' && <label>District<input name="district" defaultValue={defaults.district} autoComplete="address-level1" minLength={2} maxLength={80} required/></label>}
+    <label>Area and thana / upazila<input name="area" defaultValue={defaults.area} autoComplete="address-level2" minLength={2} maxLength={100} required/></label>
+    <label className="checkout-wide">Full delivery address<textarea name="address" defaultValue={defaults.address} autoComplete="street-address" minLength={5} maxLength={500} required placeholder="House or flat, road, neighbourhood, and landmark"/></label>
+    <label className="checkout-wide">Delivery notes (optional)<textarea name="notes" defaultValue={defaults.notes} maxLength={500}/></label>
   </div>;
 }
 
@@ -49,6 +49,18 @@ export function orderError(error) {
 
 export default function Checkout({ db, settings, lines, subtotal, complete, refresh }) {
   const [zone, setZone] = useState('dhaka');
+  const [address, setAddress] = useState(null);
+  const [addressApplied, setAddressApplied] = useState(false);
+  const [review, setReview] = useState(null);
+  const reviewHeading = useRef(null);
+  useEffect(() => {
+    let active = true;
+    db.auth.getSession().then(({ data }) => {
+      if (active) setAddress(data.session?.user.user_metadata?.delivery_address || null);
+    });
+    return () => { active = false; };
+  }, [db]);
+  useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const attempt = useRef(null);
@@ -59,10 +71,16 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
   async function finish(event) {
     event.preventDefault();
     if (!lines.length || submitting.current) return;
+    if (!review) {
+      setMessage('');
+      try { setReview(readCustomer(event.currentTarget)); }
+      catch (error) { setMessage(error.message); }
+      return;
+    }
     submitting.current = true;
     setMessage('');
     try {
-      const customer = readCustomer(event.currentTarget);
+      const customer = review;
       if (event.nativeEvent.submitter?.value === 'whatsapp') {
         if (!settings.whatsapp) return;
         const text = [
@@ -98,8 +116,22 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
 
   return <form className="hoor-checkout" onSubmit={finish}>
     <section className="hoor-delivery">
-      <h2>Delivery details</h2>
-      <CustomerFields zone={zone} setZone={setZone}/>
+      {!review ? <><h2>Delivery details</h2>
+        {address && !addressApplied && <button className="hoor-secondary" type="button" onClick={() => {
+          setZone(address.zone === 'outside' ? 'outside' : 'dhaka');
+          setAddressApplied(true);
+        }}>Use saved address</button>}
+        <CustomerFields key={String(addressApplied)} zone={zone} setZone={setZone} defaults={addressApplied ? address : undefined}/>
+      </> : <><h2 ref={reviewHeading} tabIndex={-1}>Review delivery details</h2>
+        <p>{review.customer} · {review.phone}</p>
+        <p>{review.address}, {review.area}, {review.district}</p>
+        <p>{regions[review.zone]}{review.notes && ' · ' + review.notes}</p>
+        <button className="hoor-secondary" type="button" disabled={busy} onClick={() => {
+          setAddress(review);
+          setAddressApplied(true);
+          setReview(null);
+        }}>Edit delivery details</button>
+      </>}
       {message && <p className="hoor-note" role="alert">{message}</p>}
     </section>
     <section className="hoor-checkout-summary">
@@ -114,8 +146,9 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
         <div><dt>Delivery fee</dt><dd>{taka(fee)}</dd></div>
         <div><dt>Total</dt><dd>{taka(total)}</dd></div>
       </dl>
-      {settings.cod_enabled && <button className="hoor-primary" disabled={busy} type="submit" value="cod">{busy ? 'Placing order…' : 'Place cash-on-delivery order'}</button>}
-      {settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Request order on WhatsApp</button>}
+      {!review && <button className="hoor-primary" type="submit">Review order</button>}
+      {review && settings.cod_enabled && <button className="hoor-primary" disabled={busy} type="submit" value="cod">{busy ? 'Placing order…' : 'Place cash-on-delivery order'}</button>}
+      {review && settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Request order on WhatsApp</button>}
     </section>
   </form>;
 }

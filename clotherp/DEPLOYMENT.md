@@ -13,3 +13,9 @@ Under **Products**, manage listings and categories, or import the supplied colle
 The seven catalogue PDFs are represented by compressed static WebP assets on Cloudflare. Supabase stores the listing data and photo paths. Private inventory photos are compressed before upload, capped at 256 KiB and replaced at a stable path per inventory SKU. Original PDF files do not need to be deployed.
 
 Website COD creates a pending order. Confirm after checking the shipping address to reserve stock. Cancelling a reserved order restores stock, and marking an order delivered issues an invoice for the merchandise. Record actual receipts under Finance. Delivery fees are tracked separately on the order. For WhatsApp sales, enter the received order under **Orders → Manual order**.
+
+## Customer accounts
+
+Allow email sign-ups in Supabase Auth and add the production `/account` and `/account?reset=1` URLs to the redirect allowlist. The customer registration flow uses email confirmation when enabled in the project. Staff workspace access continues to require existing staff membership.
+
+Signed-in customers can view orders placed after the customer accounts migration, download issued merchandise invoices and reorder available variants. Guest orders and orders placed through WhatsApp remain available through the staff order workflow. The customer profile can store one delivery address for future checkout.
