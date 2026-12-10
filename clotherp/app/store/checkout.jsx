@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { photos } from '../shop/catalogue';
 
 export const regions = { dhaka: 'Inside Dhaka city', outside: 'Outside Dhaka city' };
@@ -51,20 +51,22 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
   const [zone, setZone] = useState('dhaka');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [attempt, setAttempt] = useState(null);
+  const attempt = useRef(null);
+  const submitting = useRef(false);
   const fee = Number(zone === 'dhaka' ? settings.dhaka_fee : settings.outside_fee);
   const total = subtotal + fee;
 
   async function finish(event) {
     event.preventDefault();
-    if (!lines.length || busy) return;
+    if (!lines.length || submitting.current) return;
+    submitting.current = true;
     setMessage('');
     try {
       const customer = readCustomer(event.currentTarget);
       if (event.nativeEvent.submitter?.value === 'whatsapp') {
         if (!settings.whatsapp) return;
         const text = [
-          settings.brand + ' | Cash-on-delivery order', '',
+          settings.brand + ' | Order request', '',
           ...lines.map(row => `${row.name} (${[row.colour, row.size].filter(Boolean).join(' / ') || 'Standard'}) × ${row.quantity} — ${taka(row.unit * row.quantity)} (${row.mode === 'retail' ? 'Individual' : 'Wholesale'})`),
           '', 'Items subtotal: ' + taka(subtotal), 'Delivery fee: ' + taka(fee), 'Total: ' + taka(total), '',
           'Name: ' + customer.customer, 'Mobile: ' + customer.phone,
@@ -80,8 +82,8 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
       const cart = lines.map(row => ({ id: row.id, qty: row.quantity, mode: row.mode }));
       const reviewed = { ...customer, reviewed_subtotal: Number(subtotal.toFixed(2)), reviewed_fee: fee };
       const payload = JSON.stringify([reviewed, cart]);
-      const token = attempt?.payload === payload ? attempt.token : crypto.randomUUID();
-      setAttempt({ payload, token });
+      const token = attempt.current?.payload === payload ? attempt.current.token : crypto.randomUUID();
+      attempt.current = { payload, token };
       const result = await db.rpc('ce_create_shop_order', {
         c: settings.company_id, token, customer_data: reviewed, cart, source: 'website',
       });
@@ -91,7 +93,7 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
       } else complete(result.data);
     } catch (error) {
       setMessage(error instanceof TypeError ? 'Connection problem. Please try again.' : error.message);
-    } finally { setBusy(false); }
+    } finally { submitting.current = false; setBusy(false); }
   }
 
   return <form className="hoor-checkout" onSubmit={finish}>
@@ -113,7 +115,7 @@ export default function Checkout({ db, settings, lines, subtotal, complete, refr
         <div><dt>Total</dt><dd>{taka(total)}</dd></div>
       </dl>
       {settings.cod_enabled && <button className="hoor-primary" disabled={busy} type="submit" value="cod">{busy ? 'Placing order…' : 'Place cash-on-delivery order'}</button>}
-      {settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Order on WhatsApp</button>}
+      {settings.whatsapp && <button className="hoor-secondary" disabled={busy} type="submit" value="whatsapp">Request order on WhatsApp</button>}
     </section>
   </form>;
 }
