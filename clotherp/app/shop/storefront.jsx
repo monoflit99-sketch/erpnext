@@ -210,7 +210,7 @@ export default function Storefront({ view }) {
       setRetail(localStorage.getItem('hoor-price-display') === 'retail');
       const storedBasket = JSON.parse(localStorage.getItem('hoor-order-basket') || '{}');
       const storedSaved = JSON.parse(localStorage.getItem('hoor-wishlist') || '[]');
-      if (storedBasket && typeof storedBasket === 'object' && !Array.isArray(storedBasket)) setBasket(storedBasket);
+      if (storedBasket && typeof storedBasket === 'object' && !Array.isArray(storedBasket)) setBasket(Object.fromEntries(Object.entries(storedBasket).filter(([id, item]) => item && ['retail','wholesale'].includes(item.mode) && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 10000)));
       if (Array.isArray(storedSaved)) setSaved(storedSaved);
     } catch {}
     setHydrated(true);
@@ -260,7 +260,7 @@ export default function Storefront({ view }) {
   const availableDepartments = [...new Set(products.map(product => product.department).filter(Boolean))].sort();
   const categoryCards = [...new Set(products.map(product => product.category))].sort().map(name => {
     const styles = products.filter(product => product.category === name);
-    return { name, count: styles.length, image: covers[name] || styles.flatMap(photos)[0] };
+    return { name, count: styles.length, image: covers[name] || styles.flatMap(style => style.variants.flatMap(photos))[0] };
   });
   const selected = products.find(product => product.variants.some(row => row.id === productId));
   const term = search.trim().toLowerCase();
@@ -285,7 +285,8 @@ export default function Storefront({ view }) {
       max: Math.min(settings?.stock?.[row.id] || 0, 10000), unit: mode === 'retail' ? row.retail_price : row.price };
   });
   const total = lines.reduce((sum, row) => sum + Number(row.unit) * row.quantity, 0);
-  const validBasket = lines.length > 0 && lines.every(row => row.quantity >= row.min && row.quantity <= row.max && row.unit != null);
+  const unavailableIds = rows === null ? [] : Object.keys(basket).filter(id => !rows.some(row => row.id === id));
+  const validBasket = lines.length > 0 && unavailableIds.length === 0 && lines.every(row => Number.isInteger(row.quantity) && ['retail','wholesale'].includes(row.mode) && row.quantity >= row.min && row.quantity <= row.max && row.unit != null && Number.isFinite(Number(row.unit)));
 
   function filterBy(changes) {
     const next = { department, category, search, ...changes };
@@ -449,7 +450,7 @@ export default function Storefront({ view }) {
       {receipt ? <div className="hoor-note" role="status">
         <p>Our team will contact you to confirm your order.</p>
         <p>Order number <strong>{receipt.id.slice(0, 8).toUpperCase()}</strong> · Total {taka(Number(receipt.subtotal) + Number(receipt.delivery_fee))}</p>
-      </div> : catalogueStatus ? <p role="status">{catalogueStatus}</p> : !hydrated ? null : !lines.length ? <p>Your bag is empty.</p> :
+      </div> : catalogueStatus ? <p role="status">{catalogueStatus}</p> : !hydrated ? null : !lines.length && !unavailableIds.length ? <p>Your bag is empty.</p> :
         !validBasket ? <p role="status">Stock or prices have changed. <button type="button" className="hoor-remove" onClick={() => setBasketOpen(true)}>Review your bag</button></p>
         : checkoutAvailable ? <Checkout db={db} settings={settings} lines={lines} subtotal={total} refresh={refreshStock} complete={data => {
           setReceipt(data);
@@ -476,7 +477,8 @@ export default function Storefront({ view }) {
     </Dialog>}
     {basketOpen && <Dialog title="basket-title" drawer close={() => setBasketOpen(false)}>
       <h2 id="basket-title">Your shopping bag</h2>
-      {lines.length === 0 && <p>Your bag is empty.</p>}
+      {lines.length === 0 && unavailableIds.length === 0 && <p>Your bag is empty.</p>}
+      {!!unavailableIds.length && <div role="status" className="hoor-note"><p>{unavailableIds.length} saved variants are no longer in the published catalogue. Remove them before checkout.</p><button className="hoor-secondary" onClick={() => setBasket(current => Object.fromEntries(Object.entries(current).filter(([id]) => !unavailableIds.includes(id))))}>Remove unavailable variants</button></div>}
       {lines.map(row => <div key={row.id} className="hoor-basket-line">
         <div className="hoor-basket-item"><Picture src={photos(row)[0]} alt=""/>
           <div><strong>{row.name}</strong>
