@@ -10,8 +10,6 @@ import './shop.css';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const inviteHash = typeof window === 'undefined' ? '' : window.location.hash;
-const inviteType = new URLSearchParams(inviteHash.slice(1)).get('type');
 const db = url && key ? createClient(url, key) : null;
 const baseFields = 'id,company_id,name,category,size,colour,price,minimum';
 const navigation = [
@@ -58,9 +56,9 @@ function Icon({ name }) {
 }
 
 function Picture({ src, alt, priority = false }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return <div className="hoor-no-photo">Photo unavailable</div>;
-  return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onError={() => setFailed(true)}/>;
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) return <div className="hoor-no-photo">Photo unavailable</div>;
+  return <img src={src} alt={alt} loading={priority ? 'eager' : 'lazy'} onError={() => setFailedSrc(src)}/>;
 }
 
 function ProductDetails({ product, retailFirst, setRetail, add, addMany, settings, saved, toggleSaved }) {
@@ -202,6 +200,8 @@ export default function Storefront({ view }) {
   const [receipt, setReceipt] = useState(null);
 
   useEffect(() => {
+    const inviteHash = window.location.hash;
+    const inviteType = new URLSearchParams(inviteHash.slice(1)).get('type');
     if (inviteType === 'invite' || inviteType === 'recovery') {
       window.location.replace('/trade?setup-password=1' + inviteHash);
       return;
@@ -219,7 +219,7 @@ export default function Storefront({ view }) {
     (async () => {
       const shop = await db.rpc('ce_shop_public');
       if (shop.error) throw shop.error;
-      const data = shop.data ? await publishedCatalogue(shop.data.company_id) : [];
+      const data = shop.data?.company_id ? await publishedCatalogue(shop.data.company_id) : [];
       if (mounted) {
         setRows(data);
         setSettings(shop.data);
@@ -308,7 +308,9 @@ export default function Storefront({ view }) {
   }
 
   function add(row, mode, quantity) {
-    const available = Math.min(settings.stock[row.id], 10000);
+    const available = Math.min(settings?.stock?.[row.id] || 0, 10000);
+    const minimum = mode === 'retail' ? 1 : row.minimum;
+    if (!['retail','wholesale'].includes(mode) || !Number.isInteger(quantity) || quantity < minimum || quantity > available || (mode === 'retail' ? row.retail_price : row.price) == null) return;
     setBasket(current => ({
       ...current, [row.id]: {
         mode, quantity: Math.min(available, (current[row.id]?.mode === mode ? current[row.id].quantity : 0) + quantity),
@@ -328,9 +330,9 @@ export default function Storefront({ view }) {
     const result = await db.rpc('ce_shop_public');
     if (result.error) return;
     setSettings(result.data);
-    if (!result.data) setRows([]);
-    if (result.data) {
-      try { setRows(await publishedCatalogue(result.data.company_id)); }
+    if (!result.data?.company_id) setRows([]);
+    if (result.data?.company_id) {
+      try { setRows(await publishedCatalogue(result.data.company_id)); setCatalogueError(false); }
       catch { setCatalogueError(true); }
     }
   }
