@@ -1,0 +1,11 @@
+create table if not exists public.ce_customer_profiles (user_id uuid primary key references auth.users(id) on delete cascade, display_name text not null default '', phone text not null default '', check (char_length(display_name)<=200 and char_length(phone)<=40));
+create table if not exists public.ce_customer_addresses (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, label text not null default '', recipient text not null, phone text not null, address text not null, district text not null, area text not null default '', check (char_length(address)<=2000 and char_length(phone)<=40));
+create table if not exists public.ce_customer_wishlist (user_id uuid not null references auth.users(id) on delete cascade, catalogue_id uuid not null references public.ce_shop_catalogue(id) on delete cascade, primary key(user_id,catalogue_id));
+alter table public.ce_customer_profiles enable row level security;
+alter table public.ce_customer_addresses enable row level security;
+alter table public.ce_customer_wishlist enable row level security;
+create policy ce_profile_owner on public.ce_customer_profiles for all to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
+create policy ce_address_owner on public.ce_customer_addresses for all to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
+create policy ce_wishlist_owner on public.ce_customer_wishlist for all to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()) and exists(select 1 from public.ce_shop_catalogue c where c.id=catalogue_id and c.published));
+revoke all on public.ce_customer_profiles, public.ce_customer_addresses, public.ce_customer_wishlist from anon, public;
+grant select,insert,update,delete on public.ce_customer_profiles, public.ce_customer_addresses, public.ce_customer_wishlist to authenticated;
